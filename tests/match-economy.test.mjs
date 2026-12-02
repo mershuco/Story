@@ -1,7 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{createHash}from'node:crypto';
 import{createMatchState,advanceMatch,simulateMatch,matchRandom,replayMatch,upgradeMatchState}from'../dist/match-sim.js';
 import * as v9 from '../dist/match-sim-v9.js';
-import{creditTeam,creditPlayer,collectSideResources,attackStructures,farmPlayers,siegeBaseDamage,BUILDING_GOLD}from'../dist/rift-state.js';
+import{creditTeam,creditPlayer,collectSideResources,attackStructures,farmPlayers,siegeBaseDamage}from'../dist/rift-state.js';
+import {MATCH_GOLD,structureGold} from '../dist/match-balance.js';
 import{killReward,settleDeathBounty}from'../dist/match-economy.js';
 const roles=['TOP','JGL','MID','BOT','SUP'],roster=['B','R'].flatMap(team=>roles.map(role=>({team,role,player:team+role,champion:role==='JGL'?'LeeSin':'Annie'}))),input={blue:'B',red:'R',bluePower:80,redPower:80,roster};
 test('being behind never creates a shutdown on an ordinary victim; earned bounties require a valuable winning-team target',()=>{
@@ -9,15 +10,15 @@ test('being behind never creates a shutdown on an ordinary victim; earned bounti
  creditPlayer(s,victim.player,900,{source:'kills'});assert.equal(killReward(s,victim).shutdown,200);const weak=s.stats.find(p=>p.player==='BMID');creditPlayer(s,weak.player,900,{source:'kills'});assert.equal(killReward(s,weak).shutdown,0);
 });
 test('2026 kill base scales by victim level, assists share one pool, repeated unrecovered deaths lose value',()=>{
- const s=createMatchState(input,2),p=s.stats[5];p.level=6;assert.equal(killReward(s,p).base,300);p.level=18;assert.equal(killReward(s,p).base,420);assert.equal(killReward(s,p).assistPool,210);
- const value=killReward(s,p);settleDeathBounty(s,p,value,value.assistPool);assert(killReward(s,p).base<420);creditPlayer(s,p.player,1500,{source:'lane'});assert.equal(killReward(s,p).base,420);
+ const s=createMatchState(input,2),p=s.stats[5];p.level=6;assert.equal(killReward(s,p).base,300);p.level=18;assert.equal(killReward(s,p).base,360);assert.equal(killReward(s,p).assistPool,136);
+ const value=killReward(s,p);settleDeathBounty(s,p,value,value.assistPool);assert(killReward(s,p).base<360);creditPlayer(s,p.player,1500,{source:'lane'});assert.equal(killReward(s,p).base,360);
 });
 test('a trade against a healthy early tower has no guaranteed demolition or replacement payout',()=>{
  const s=createMatchState(input,17);advanceMatch(s,{controlledTeam:'B'});const start=s.events.length;s.input.decisionOverrides=[[s.pending.id,'R','contest']];advanceMatch(s,{controlledTeam:'B',action:'trade',maxEvents:1});
  const e=s.events.slice(start).find(e=>e.kind==='trade-push');assert(e);assert.equal(e.push.structures.filter(b=>b.destroyed).length,0);assert.equal(e.push.gold,0);assert(e.sideResources.gold>=0&&e.sideResources.gold<=350);assert.equal(e.tradeGold.B,e.sideResources.gold);assert.equal(e.rift.economy.B.structures,0);assert.equal(e.rift.towers.B,0);
 });
 test('a genuinely broken trade tower pays its full reward and first-tower bonus once, without clipping it to a farm quote',()=>{
- const s=createMatchState(input,3);s.clock=20;s.structures.R.lanes.top.towers[0]=1;const before=s.gold.B,push=attackStructures(s,'B',{lane:'top',roles:['TOP','MID'],trade:true,rng:()=>.5});assert(push.structures[0].destroyed);assert.equal(push.gold,BUILDING_GOLD.tower+300);assert.equal(s.gold.B-before,push.gold);assert.equal(s.economy.B.structures,BUILDING_GOLD.tower);assert.equal(s.economy.B.firstTower,300);
+ const s=createMatchState(input,3);s.clock=20;s.structures.R.lanes.top.towers[0]=1;const before=s.gold.B,push=attackStructures(s,'B',{lane:'top',roles:['TOP','MID'],trade:true,rng:()=>.5});assert(push.structures[0].destroyed);assert.equal(push.gold,structureGold('tower',0,'top')+MATCH_GOLD.firstTower);assert.equal(s.gold.B-before,push.gold);assert.equal(s.economy.B.structures,structureGold('tower',0,'top'));assert.equal(s.economy.B.firstTower,MATCH_GOLD.firstTower);
  const more=attackStructures(s,'B',{lane:'top',trade:true,roles:['TOP','MID'],rng:()=>.5});assert(!more.structures.some(b=>b.destroyed));assert.equal(more.gold,0);
 });
 test('side resources are actual minions/camps, capped jointly at 350, unavailable again immediately or to dead players',()=>{

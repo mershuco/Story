@@ -65,7 +65,7 @@ test('equal team gold and kill totals still reward carrying on damage champions 
  const carry=chance(a,b,24,'teamfight',{blueStats:bs,redStats:rs});bs[3].k=0;bs[4].k=6;const utility=chance(a,b,24,'teamfight',{blueStats:bs,redStats:rs});assert(carry>utility+.005);
 });
 test('actual event probabilities use only pre-fight individual KDA and match participating roles',()=>{
- const bs=stats(early,'B'),rs=stats(late,'R'),input={blue:'B',red:'R',bluePower:80,redPower:80,compositionBlue:profile(early),compositionRed:profile(late),roster:[...bs,...rs]};
+ const bs=stats(early,'B'),rs=stats(late,'R'),input={model:'event-v18',blue:'B',red:'R',bluePower:80,redPower:80,compositionBlue:profile(early),compositionRed:profile(late),roster:[...bs,...rs]};
  const out=simulateMatch(input,matchRandom(19)),counts=Object.fromEntries([...bs,...rs].map(p=>[p.player,{...p}]));let checked=0,personal=0;
  for(const e of out.events){
   if(Number.isFinite(e.championPhaseGap)){

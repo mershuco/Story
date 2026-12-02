@@ -20,7 +20,7 @@ test('player economy conserves team gold across farm, kills, assists, objective/
 test('buildings require lane order, retain damage, pay once and unlock opponent jungle control',()=>{
  const s=createMatchState(input,2),rng=matchRandom(1);assert.equal(nextBuilding(s,'B','top').index,0);
  const initialVision=visionControl(s,'B','top'),a=attackStructures(s,'B',{lane:'top',rng,forceDamage:1000});assert(!a.structures[0].destroyed);assert.equal(a.gold,0);assert.equal(nextBuilding(s,'B','top').hp,1700);
- const b=attackStructures(s,'B',{lane:'top',rng,forceDamage:1700});assert(b.structures[0].destroyed);assert.equal(b.gold,1050);assert.equal(towerCount(s,'B'),1);assert.equal(nextBuilding(s,'B','top').index,1);assert(visionControl(s,'B','top')>initialVision);checkLedger(s);
+ const b=attackStructures(s,'B',{lane:'top',rng,forceDamage:1700});assert(b.structures[0].destroyed);assert.equal(b.gold,525);assert.equal(towerCount(s,'B'),1);assert.equal(nextBuilding(s,'B','top').index,1);assert(visionControl(s,'B','top')>initialVision);checkLedger(s);
  attackStructures(s,'B',{lane:'top',rng,forceDamage:3200});attackStructures(s,'B',{lane:'top',rng,forceDamage:3600});assert.equal(nextBuilding(s,'B','top').kind,'inhibitor');assert.equal(s.structures.R.nexus,5000);
 });
 test('inhibitor creates five-minute super pressure; nexus is gated by a live inhibitor and both nexus turrets',()=>{

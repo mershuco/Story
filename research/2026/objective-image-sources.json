@@ -71,6 +71,13 @@
       "file": "dist/assets/objectives/grubs.png",
       "bytes": 2470,
       "sha256": "fc227d339710e3f4cc7b829f76b373de3248d8fd6568e2d6b06bc2789b4dadbf"
+    },
+    {
+      "name": "herald",
+      "source": "https://raw.communitydragon.org/latest/game/assets/ux/minimap/icons/riftherald.png",
+      "file": "dist/assets/objectives/herald.png",
+      "bytes": 2618,
+      "sha256": "12ffad9928a29f17ee45e085db039ba2e4e066d960c54d998f2683af598fd5f8"
     }
   ]
 }

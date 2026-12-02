@@ -202,3 +202,9 @@ body{background:var(--bg);font-family:var(--body);overflow:hidden}body[data-scre
 .lane-attack-layer [data-form="field"] .lane-ring{stroke-dasharray:4 3;fill:color-mix(in srgb,var(--strike-color) 20%,transparent)}
 .lane-attack-layer [data-form="heal"] .lane-ring,.lane-attack-layer [data-form="shield"] .lane-ring{fill:color-mix(in srgb,var(--strike-color) 17%,transparent);stroke-width:4}
 .live-rift:has(.lane-wave) .rift-scene-tag{left:50%;transform:translateX(-50%);white-space:nowrap}
+.spectator-player{position:relative}
+.live-bounty{position:absolute;top:2px;left:3px;padding:1px 3px;border:1px solid #9b713b;border-radius:4px;background:#251b13;color:#ffdb87;font:700 10px/1.25 system-ui}
+.spectator-team.red .live-bounty{right:3px;left:auto}
+.live-bounty[hidden]{display:none}
+.kill-bounty{color:#ffdb87;white-space:nowrap}
+.rift-herald-charge{pointer-events:none;filter:drop-shadow(0 0 5px #cf9cff)}

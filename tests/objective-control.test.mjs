@@ -14,7 +14,7 @@ test('objective bounties need a real deficit, start after 14 minutes plus warnin
 });
 test('only the trailing team gets reachable turret bonuses, paid once and shared across all five players',()=>{
  const s=trailing(),targets=bountyTowerTargets(s,'B');assert.equal(targets.length,3);assert(targets.every(t=>t.defender==='R'&&t.kind==='tower'&&t.index===0));const before=s.gold.B,expected=objectiveBountyAmount(s,'B','tower',0),gold=s.stats.filter(p=>p.team==='B').map(p=>p.gold),result=attackStructures(s,'B',{lane:'top',rng:()=>.5,forceDamage:2700});
- assert.equal(result.gold,1050);assert.equal(result.bounty,expected);assert.equal(s.gold.B-before,1050+expected);assert(s.stats.filter(p=>p.team==='B').every((p,i)=>p.gold>gold[i]));assert.equal(s.objectiveBounty.claimed.B,expected);assert(bountyTowerTargets(s,'B').some(t=>t.lane==='top'&&t.index===1));
+ assert.equal(result.gold,525);assert.equal(result.bounty,expected);assert.equal(s.gold.B-before,525+expected);assert(s.stats.filter(p=>p.team==='B').every((p,i)=>p.gold>gold[i]));assert.equal(s.objectiveBounty.claimed.B,expected);assert(bountyTowerTargets(s,'B').some(t=>t.lane==='top'&&t.index===1));
  const again=attackStructures(s,'B',{lane:'top',rng:()=>.5,forceDamage:1});assert.equal(again.bounty,0);assert.equal(again.gold,0);assert.equal(objectiveBountyAmount(s,'B','inhibitor'),0);assert.equal(objectiveBountyAmount(s,'B','nexus'),0);
 });
 test('objective bonuses scale with deficit, lesser objectives pay less, all payments are capped at 1000',()=>{

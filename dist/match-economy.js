@@ -1,10 +1,10 @@
 // Accounted income and an earnings-based approximation of the 2026 bounty rules.
-// No team-deficit catch-up payments are generated here.
+import {MATCH_GOLD} from './match-balance.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const INCOME_LABELS={starting:'시작 골드',passive:'자동 수입',lane:'라인 CS',jungle:'정글 CS',kills:'처치',assists:'어시스트',firstBlood:'첫 킬',shutdown:'챔피언 현상금',structures:'구조물 파괴',firstTower:'첫 포탑',objectives:'오브젝트',objectiveBounty:'오브젝트 현상금',sideLane:'추가 라인 자원',sideJungle:'추가 정글 자원',previous:'이전 규칙 수입',other:'기타'};
 export function initializeEconomy(s,{migrated=false}={}){
  s.economy=Object.fromEntries(s.teams.map(id=>[id,Object.fromEntries(Object.keys(INCOME_LABELS).map(k=>[k,k===(migrated?'previous':'starting')?s.gold[id]:0]))]));
- s.bountyAccounts=Object.fromEntries(s.stats.map(p=>[p.player,{positive:0,negative:0}]));
+ s.bountyAccounts=Object.fromEntries(s.stats.map(p=>[p.player,{positive:0,negative:0,...(s.version>=19?{streak:0}:{})}]));
  s.incomeRemainders={};s.sideCollections={};s.busyAt={};s.busyUntil={};s.deathAt={};
  s.firstBloodClaimed=s.score[s.teams[0]]+s.score[s.teams[1]]>0;
  s.firstTowerClaimed=Object.values(s.structures).some(b=>Object.values(b.lanes).some(l=>l.towers.some(h=>h===0)));
@@ -19,12 +19,30 @@ export function accountIncome(s,p,amount,source){
 export function fractionalIncome(s,player,source,raw){const key=player+':'+source,total=raw+(s.incomeRemainders[key]??0),whole=Math.floor(total+1e-8);s.incomeRemainders[key]=total-whole;return whole;}
 export function killReward(s,victim){
  const b=s.bountyAccounts?.[victim.player]??{positive:0,negative:0},base=300+clamp((victim.level??1)-6,0,12)*10;
+ if(s.version>=19){
+  const enemy=s.teams.find(id=>id!==victim.team),teamLead=s.gold[victim.team]-s.gold[enemy];
+  const value=Math.max(100,Math.round(300+clamp((victim.level??1)-6,0,12)*5-Math.max(0,b.negative-35)));
+  const record=Math.max(0,(victim.k??0)-1.1*(victim.d??0))*38+(victim.a??0)*9+(b.streak??0)*48;
+  const potential=record+b.positive*.55+clamp((teamLead-2000)*.032,0,240)-205;
+  const shutdown=teamLead>=2000&&potential>=150?Math.min(700,Math.floor(potential/50)*50):0;
+  return {base:value,assistPool:Math.floor(value*MATCH_GOLD.assistShare),shutdown,firstBlood:s.firstBloodClaimed?0:MATCH_GOLD.firstBlood};
+ }
  const value=Math.max(100,Math.round(base-Math.max(0,b.negative-50))),enemy=s.teams.find(id=>id!==victim.team),ahead=s.clock<6||s.gold[victim.team]-s.gold[enemy]>=2000;
  const potential=Math.max(0,b.positive-100),shutdown=ahead&&potential>=150?Math.min(700,Math.floor(potential/50)*50):0;
  return {base:value,assistPool:Math.floor(value/2),shutdown,firstBlood:s.firstBloodClaimed?0:100};
 }
 export function settleDeathBounty(s,victim,reward,assistPaid){
  const b=s.bountyAccounts[victim.player];
+ if(s.version>=19){
+  b.streak=0;
+  if(reward.shutdown)b.positive=Math.max(0,b.positive-reward.shutdown*.85-130);
+  else {
+   const loss=(reward.base+assistPaid)*.48,absorbed=Math.min(loss,b.positive);
+   b.positive-=absorbed;
+   b.negative=clamp(b.negative+loss-absorbed,0,420);
+  }
+  return;
+ }
  // Accrual is settled after the whole fight, so a 1-for-1 cannot mint a new shutdown.
  if(reward.shutdown)b.positive=Math.max(0,b.positive-100-reward.shutdown);
  else{const loss=(reward.base+assistPaid)*.4,absorbed=Math.min(loss,b.positive);b.positive-=absorbed;b.negative=clamp(b.negative+loss-absorbed,0,370);}

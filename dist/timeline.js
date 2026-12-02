@@ -32,7 +32,7 @@ function take(queue,amount,roles){
 export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={}){
  const rng=seeded(hash(JSON.stringify([set.blue,set.red,set.number,set.winner,set.picks,set.stats])));
  let out,records=set.events;
- if(!set.live&&!records?.some(e=>e.kind==='nexus')&&['event-v2','event-v3','event-v4','event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17',SIMULATION_MODEL].includes(set.simulationReplay?.model)){
+ if(!set.live&&!records?.some(e=>e.kind==='nexus')&&['event-v2','event-v3','event-v4','event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18',SIMULATION_MODEL].includes(set.simulationReplay?.model)){
   const replay=replayMatch({...set.simulationReplay,blue:set.blue,red:set.red,number:set.number,roster:set.stats,teamNames});
   if(replay.winner===set.winner&&replay.duration===set.duration&&JSON.stringify(replay.stats)===JSON.stringify(set.stats))records=replay.events;
  }
@@ -88,11 +88,11 @@ export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={})
  }
  out.push({minute:duration,second:duration*60,kind:'nexus',title:'넥서스 파괴',location:set.winner===set.blue?'baseRed':'baseBlue',team:set.winner,kills:[],objective:{kind:'nexus',team:set.winner},lead:(set.winner===set.blue?1:-1)*(5500+Math.floor(rng()*7000)),score:{...totals},dragons:{...dragons},text:`${teamNames[set.winner]??set.winner}이 넥서스를 파괴하고 ${set.number}세트를 가져갑니다.`});
  }
- const positions=Object.fromEntries(set.picks.map(p=>[p.team+'|'+p.role,BASE[p.team===set.blue?'blue':'red']]));let dead=new Set();const deathUntil={},earlyHealth={};
+ const positions=Object.fromEntries(set.picks.map(p=>[p.team+'|'+p.role,BASE[p.team===set.blue?'blue':'red']]));let dead=new Set();const deathUntil={},earlyHealth={};let recentHealth={};
  if(set.simulationVersion>=7)out.forEach((scene,i)=>{scene.endSecond=scene.kind==='nexus'?scene.second:Math.min(scene.decisionSecond??scene.second+18,out[i+1]?.second??Infinity);});
  for(const scene of out){
   const building=scene.push?.structures?.[0],center=building?structurePosition(building.defender===set.blue?'blue':'red',building.lane,building.kind,building.index):POI[scene.location]??POI.mid;scene.focus={x:center[0],y:center[1],radius:['baron','dragon','herald','grubs','elder','objective-setup'].includes(scene.kind)?65:scene.kind==='opening'?0:85};
-  const killed=new Set(scene.kills.map(k=>k.victim));
+  const killed=new Set(scene.kills.map(k=>k.victim)),health=scene.rift?.health;
   scene.actors=set.picks.map(p=>{
    const stat=set.stats.find(z=>z.team===p.team&&z.role===p.role);const side=p.team===set.blue?'blue':'red',i=ROLES.indexOf(p.role),key=p.team+'|'+p.role,home=BASE[side],baseLane=LANES[side][p.role];
    const stillDead=set.simulationVersion>=7&&(deathUntil[stat?.player]??0)>scene.second,respawn=dead.has(stat?.player)&&!stillDead,from=respawn||stillDead?[...home]:[...(positions[key]??home)];
@@ -117,6 +117,7 @@ export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={})
    if(stillDead){target=[...home];via=[];}
    target=target.map(v=>clamp(v,30,570));const dies=killed.has(stat?.player);
    const actor={id:stat?.player??key,champion:p.champion,team:p.team,side,role:p.role,from:[...from],to:[...target],path:[from,...via,target],deathUntil:scene.kills.find(k=>k.victim===stat?.player)?.respawnAtSecond??deathUntil[stat?.player]??0,dead:dies||stillDead,alreadyDead:stillDead,respawn,hpFrom:stillDead?0:respawn?80:100,hpTo:dies||stillDead?0:peaceful?100:involvedHere?50+Math.floor(rng()*45):100,involved:involvedHere};
+   if(health){actor.hpFrom=stillDead?0:respawn?100:recentHealth[actor.id]??100;actor.hpTo=health[actor.id]??actor.hpTo;}
    positions[key]=target;return actor;
   });
   if(set.simulationVersion>=15){
@@ -133,7 +134,7 @@ export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={})
    delete earlyHealth[victim];
    deathUntil[victim]=scene.kills.find(k=>k.victim===victim)?.respawnAtSecond??scene.second+Math.min(65,15+scene.minute*.8);
   }
-  dead=killed;
+  dead=killed;if(health)recentHealth=health;
  }
  return out;
 }
