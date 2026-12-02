@@ -1,6 +1,6 @@
-import {synergySpikeLabel} from './champion-synergy.js?v=da4ae1c9cc2f';
-import {draftConfirmMarkup} from './draft-confirm.js?v=da4ae1c9cc2f';
-import {draftSynergies} from './draft-synergies.js?v=da4ae1c9cc2f';
+import {synergySpikeLabel} from './champion-synergy.js?v=065c21a053a8';
+import {draftConfirmMarkup} from './draft-confirm.js?v=065c21a053a8';
+import {draftSynergies} from './draft-synergies.js?v=065c21a053a8';
 
 const PAGE_SIZE = 12;
 

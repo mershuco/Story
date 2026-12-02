@@ -1,5 +1,5 @@
-import {activeChampionSynergies} from './champion-synergy.js?v=da4ae1c9cc2f';
-import {teamChampionCombat,phaseStrength} from './champion-combat.js?v=da4ae1c9cc2f';
+import {activeChampionSynergies} from './champion-synergy.js?v=065c21a053a8';
+import {teamChampionCombat,phaseStrength} from './champion-combat.js?v=065c21a053a8';
 // Game estimates of team composition, not official champion win-rate statistics.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const set=s=>new Set(s.split(' '));

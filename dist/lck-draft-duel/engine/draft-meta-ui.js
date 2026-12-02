@@ -1,7 +1,7 @@
-import {draftSynergyMarkup} from './draft-synergy-ui.js?v=da4ae1c9cc2f';
-import {draftMetaView,META_ROLES} from './draft-meta.js?v=da4ae1c9cc2f';
-import {draftAdvice} from './draft-advice.js?v=da4ae1c9cc2f';
-import {draftConfirmMarkup} from './draft-confirm.js?v=da4ae1c9cc2f';
+import {draftSynergyMarkup} from './draft-synergy-ui.js?v=065c21a053a8';
+import {draftMetaView,META_ROLES} from './draft-meta.js?v=065c21a053a8';
+import {draftAdvice} from './draft-advice.js?v=065c21a053a8';
+import {draftConfirmMarkup} from './draft-confirm.js?v=065c21a053a8';
 export function draftMetaMarkup(c,d,m){
  const {data,state:s,ui,E,esc,img,btn}=c;
  const scoped=d.competition==='DUEL'&&d.matchPhase!=='DUEL';

@@ -1,6 +1,6 @@
-import {championCombatProfile, phaseStrength} from './champion-combat.js?v=da4ae1c9cc2f';
-import {activeChampionSynergies} from './champion-synergy.js?v=da4ae1c9cc2f';
-import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=da4ae1c9cc2f';
+import {championCombatProfile, phaseStrength} from './champion-combat.js?v=065c21a053a8';
+import {activeChampionSynergies} from './champion-synergy.js?v=065c21a053a8';
+import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=065c21a053a8';
 export {LANE_ROLES};
 
 export const LANING_END = 15;
@@ -42,7 +42,7 @@ export function laningFarmRate(s, p, from) {
  const phase = phaseStrength(p.champion, s.clock);
  const matchup = opponent ? pressure(s, p) - pressure(s, opponent) : 0;
  const laneDiff = lane ? lanePressure(s, lane) * (p.team === s.teams[0] ? 1 : -1) : matchup;
- const advantage = clamp(matchup * .0044 + laneDiff * .0025 + form(p) * .08, -.21, .16);
+ const advantage = clamp(matchup * .0044 + laneDiff * .0025 + form(p) * (s.version>=19?.052:.08), -.21, .16);
  const macro = s.macros[s.teams.indexOf(p.team)];
  const recovery = 1 + clamp(form(p) * (p.role === 'BOT' ? .18 : .1) + (phase - 3) * .025
   + (macro.split - .55) * .13, -.24, .23);

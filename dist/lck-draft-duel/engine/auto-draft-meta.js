@@ -1,5 +1,5 @@
-import {championSynergy,synergyKey} from './champion-synergy.js?v=da4ae1c9cc2f';
-import {draftMetaRecords} from './draft-meta.js?v=da4ae1c9cc2f';
+import {championSynergy,synergyKey} from './champion-synergy.js?v=065c21a053a8';
+import {draftMetaRecords} from './draft-meta.js?v=065c21a053a8';
 
 function patchNumber(patch) {
  const [major, minor] = patch.split('.').map(Number);

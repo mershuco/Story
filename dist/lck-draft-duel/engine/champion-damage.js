@@ -1,4 +1,4 @@
-import {DAMAGE_MODELS,TANK_CHAMPIONS,ENGAGE_SUPPORTS,UTILITY_SUPPORTS} from './damage-calibration-2026.js?v=da4ae1c9cc2f';
+import {DAMAGE_MODELS,TANK_CHAMPIONS,ENGAGE_SUPPORTS,UTILITY_SUPPORTS} from './damage-calibration-2026.js?v=065c21a053a8';
 
 const tanks = new Set(TANK_CHAMPIONS);
 const engageSupports = new Set(ENGAGE_SUPPORTS);

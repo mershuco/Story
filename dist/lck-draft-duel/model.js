@@ -1,4 +1,4 @@
-import * as E from './engine/engine.js?v=da4ae1c9cc2f';
+import * as E from './engine/engine.js?v=065c21a053a8';
 
 export const duelTeams=['P1','P2'];
 export const LEGACY_SIMULATION_MODEL='event-v17';
