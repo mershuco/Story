@@ -5,10 +5,12 @@ export function minimapObjectives(timeline,index,progress,second){
  const events=timeline.slice(0,index+(progress>=.8?1:0)),last=events.at(-1),snapshot=last?.objectiveState;
  const capture=kind=>events.findLast(e=>e.objective?.kind===kind),baron=capture('baron'),dragon=capture('dragon'),elder=capture('elder');
  const totalGrubs=Object.values(last?.grubs??{}).reduce((n,v)=>n+v,0),soul=events.find(e=>e.objectiveState?.soul);
- const modern=(timeline[0]?.rift?.rulesVersion??0)>=19,herald=capture('herald');
+ const modern=timeline[0]?.rift?.heraldEnabled,herald=capture('herald');
  const upperKind=second>=1200?'baron':modern&&second>=900?'herald':'grubs';
  const upperAt=upperKind==='grubs'?480:upperKind==='herald'?900:baron?baron.second+360:1200;
- const upperGone=upperKind==='grubs'&&(totalGrubs>=3||second>=885)||upperKind==='herald'&&(!!herald||second>=1185);
+ const heraldStall=events.findLast(e=>e.kind==='objective-stall'&&e.location==='herald');
+ const heraldEnds=heraldStall?Math.min(1195,Math.max(1185,heraldStall.second+heraldStall.delaySeconds+5)):1185;
+ const upperGone=upperKind==='grubs'&&(totalGrubs>=3||second>=885)||upperKind==='herald'&&(!!herald||second>=heraldEnds);
  const lowerKind=snapshot?.next??'ocean',lowerAt=lowerKind==='elder'?(elder?elder.second+360:soul?soul.second+360:second+360):dragon?dragon.second+300:300;
  const pit=(kind,at,gone=false)=>({kind,available:!gone&&second>=at,remaining:gone?null:Math.max(0,Math.ceil(at-second)),gone});
  return {upper:pit(upperKind,upperAt,upperGone),lower:pit(lowerKind,lowerAt)};
