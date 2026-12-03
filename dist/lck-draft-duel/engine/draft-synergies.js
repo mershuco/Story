@@ -1,4 +1,4 @@
-import {CHAMPION_SYNERGIES, championSynergy, synergyKey} from './champion-synergy.js?v=c6186330c6b9';
+import {CHAMPION_SYNERGIES, championSynergy, synergyKey} from './champion-synergy.js?v=d81d82851b23';
 
 export function observedSynergies(records) {
  const pairs = new Map();

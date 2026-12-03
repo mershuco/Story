@@ -1,9 +1,9 @@
-import * as E from './engine/engine.js?v=c6186330c6b9';
-import {draftMarkup} from './engine/broadcast.js?v=c6186330c6b9';
-import {SIMULATION_MODEL} from './engine/match-sim.js?v=c6186330c6b9';
-import {mountMatch} from './game.js?v=c6186330c6b9';
-import {duelMatch,duelMeta,duelState,matchupDraft} from './model.js?v=c6186330c6b9';
-import {badge,button,championImage,esc,playerName,sheet,teamIcon,teamName} from './ui.js?v=c6186330c6b9';
+import * as E from './engine/engine.js?v=d81d82851b23';
+import {draftMarkup} from './engine/broadcast.js?v=d81d82851b23';
+import {SIMULATION_MODEL} from './engine/match-sim.js?v=d81d82851b23';
+import {mountMatch} from './game.js?v=d81d82851b23';
+import {duelMatch,duelMeta,duelState,matchupDraft} from './model.js?v=d81d82851b23';
+import {badge,button,championImage,esc,playerName,sheet,teamIcon,teamName} from './ui.js?v=d81d82851b23';
 
 const root=document.querySelector('#duel'),status=document.querySelector('#duel-status');
 const roomApi=document.querySelector('meta[name="duel-api"]')?.content||'./api';

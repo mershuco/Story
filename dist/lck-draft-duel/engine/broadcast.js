@@ -1,5 +1,5 @@
-import {draftConfirmMarkup} from './draft-confirm.js?v=c6186330c6b9';
-import {draftMetaMarkup} from './draft-meta-ui.js?v=c6186330c6b9';
+import {draftConfirmMarkup} from './draft-confirm.js?v=d81d82851b23';
+import {draftMetaMarkup} from './draft-meta-ui.js?v=d81d82851b23';
 export function historicalDraft(example,step=20){
  const d={step,set:example.game,blue:example.blue.id,red:example.red.id,bans:{blue:[],red:[]},picks:{blue:[],red:[]},used:[],patch:example.patch,history:[],reference:true};
  for(const a of example.actions.slice(0,step)){d.history.push(a);if(a.kind==='ban')d.bans[a.side].push(a.champion);else d.picks[a.side].push({...a,team:a.team});}

@@ -1,11 +1,11 @@
-import {accountIncome,fractionalIncome,availableFarmMinutes,botQuestReward,killReward} from './match-economy.js?v=c6186330c6b9';
-import {laningFarmRate,damageRate} from './laning.js?v=c6186330c6b9';
-import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=c6186330c6b9';
+import {accountIncome,fractionalIncome,availableFarmMinutes,botQuestReward,killReward} from './match-economy.js?v=d81d82851b23';
+import {laningFarmRate,damageRate} from './laning.js?v=d81d82851b23';
+import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=d81d82851b23';
 // Persistent structures, player economy and vision. Numerical coefficients are
 // game estimates; damage is resolved per scene, not with LoL's server combat.
-import {phaseStrength} from './champion-combat.js?v=c6186330c6b9';
-import {buffCoverage,structurePressure} from './objective-effects.js?v=c6186330c6b9';
-import {adjustedGoldLead,combatHealth,gainFarmExperience,MATCH_GOLD,structureGold,use2026Balance,plateGold} from './match-balance.js?v=c6186330c6b9';
+import {phaseStrength} from './champion-combat.js?v=d81d82851b23';
+import {buffCoverage,structurePressure} from './objective-effects.js?v=d81d82851b23';
+import {adjustedGoldLead,combatHealth,gainFarmExperience,MATCH_GOLD,structureGold,use2026Balance,plateGold} from './match-balance.js?v=d81d82851b23';
 export const LANES=['top','mid','bot'];
 export const ZONES=['blueTop','blueBot','redTop','redBot','riverTop','riverBot'];
 export const TOWER_HP=[2700,3200,3600];
