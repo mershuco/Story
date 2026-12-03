@@ -1,6 +1,7 @@
-import {structurePosition} from './broadcast-hud.js?v=d81d82851b23';
-import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=d81d82851b23';
-import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=d81d82851b23';
+import {attachBattleAnnouncements,killRevealProgress} from './battle-announcements.js?v=39e359545a84';
+import {structurePosition} from './broadcast-hud.js?v=39e359545a84';
+import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=39e359545a84';
+import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=39e359545a84';
 // Deterministic highlight reconstruction. This layer never changes match results or save RNG.
 const ROLES=['TOP','JGL','MID','BOT','SUP'];
 const BASE={blue:[63,537],red:[537,63]};
@@ -32,7 +33,7 @@ function take(queue,amount,roles){
 export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={}){
  const rng=seeded(hash(JSON.stringify([set.blue,set.red,set.number,set.winner,set.picks,set.stats])));
  let out,records=set.events;
- if(!set.live&&!records?.some(e=>e.kind==='nexus')&&['event-v2','event-v3','event-v4','event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19',SIMULATION_MODEL].includes(set.simulationReplay?.model)){
+ if(!set.live&&!records?.some(e=>e.kind==='nexus')&&['event-v2','event-v3','event-v4','event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20',SIMULATION_MODEL].includes(set.simulationReplay?.model)){
   const replay=replayMatch({...set.simulationReplay,blue:set.blue,red:set.red,number:set.number,roster:set.stats,teamNames});
   if(replay.winner===set.winner&&replay.duration===set.duration&&JSON.stringify(replay.stats)===JSON.stringify(set.stats))records=replay.events;
  }
@@ -136,20 +137,21 @@ export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={})
   }
   dead=killed;if(health)recentHealth=health;
  }
+ attachBattleAnnouncements(out,{extendTiming:set.simulationVersion>=21});
  return out;
 }
 export function sampleScene(scene,progress){
- const p=clamp(progress,0,1),actors=scene.actors.map(actor=>{
+ const p=clamp(progress,0,1),deathAt=new Map(scene.kills.map((kill,i)=>[kill.victim,killRevealProgress(scene,kill,i)]));
+ const actors=scene.actors.map(actor=>{
   const travelTime=scene.lanePlayback?.active.includes(actor.id)?.38:.65;
   const move=clamp(p/travelTime,0,1),points=actor.path,lengths=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1])),total=lengths.reduce((a,b)=>a+b,0);let travelled=move*total,x=points[0][0],y=points[0][1];
   for(let i=0;i<lengths.length;i++){const ratio=lengths[i]?Math.min(1,travelled/lengths[i]):1;x=points[i][0]+(points[i+1][0]-points[i][0])*ratio;y=points[i][1]+(points[i+1][1]-points[i][1])*ratio;if(travelled<=lengths[i])break;travelled-=lengths[i];}
   const hpProgress=clamp((p-.38)/.4,0,1),hp=actor.hpFrom+(actor.hpTo-actor.hpFrom)*hpProgress;
-  return {...actor,x,y,hp,visibleDeath:actor.alreadyDead||(actor.dead&&p>=.78),recalling:scene.kind==='recall'&&p<.7};
+  return {...actor,x,y,hp,visibleDeath:actor.alreadyDead||p>=(deathAt.get(actor.id)??Infinity),recalling:scene.kind==='recall'&&p<.7};
  });
  return sampleLaneActors(scene.lanePlayback,actors,p);
 }
 export function sceneVisibleKills(scene,progress){
- if(scene.lanePlayback)return scene.kills.filter(k=>progress>=scene.lanePlayback.deathAt[k.victim]);
- return scene.kills.slice(0,Math.max(0,Math.floor((progress-.48)/.3*scene.kills.length)+1));
+ return scene.kills.filter((kill,i)=>progress>=killRevealProgress(scene,kill,i));
 }
 export function sceneClock(scene,progress){if(Number.isFinite(scene.endSecond))return scene.second+Math.round(clamp(progress,0,1)*(scene.endSecond-scene.second));if(scene.kind==='objective-setup'&&Number.isFinite(scene.decisionSecond))return scene.second+Math.round(clamp(progress,0,1)*(scene.decisionSecond-scene.second));return scene.kind==='nexus'?scene.second:scene.second+Math.round(clamp(progress,0,1)*Math.min(20,scene.kind==='opening'?10:18));}

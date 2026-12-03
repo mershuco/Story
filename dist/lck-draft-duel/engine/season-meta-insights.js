@@ -1,6 +1,6 @@
-import {championCombatProfile,combatLabels,PHASE_MINUTES} from './champion-combat.js?v=d81d82851b23';
-import {championLaneCounter} from './lane-counters.js?v=d81d82851b23';
-import {championSynergy,synergyKey} from './champion-synergy.js?v=d81d82851b23';
+import {championCombatProfile,combatLabels,PHASE_MINUTES} from './champion-combat.js?v=39e359545a84';
+import {championLaneCounter} from './lane-counters.js?v=39e359545a84';
+import {championSynergy,synergyKey} from './champion-synergy.js?v=39e359545a84';
 
 const addResult=(map,key,win)=>{
  const row=map.get(key)??{games:0,wins:0};

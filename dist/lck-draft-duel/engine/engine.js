@@ -1,13 +1,13 @@
-import {draftCounterThreat} from './draft-matchups.js?v=d81d82851b23';
-import {draftMetaEvent} from './draft-meta.js?v=d81d82851b23';
-import {buildAutoDraftMeta} from './auto-draft-meta.js?v=d81d82851b23';
-import {championSynergy,synergyKey} from './champion-synergy.js?v=d81d82851b23';
-import {start2026Cup,begin2026International,advance2026Phase,groupPoints,migrate2026SecondHalf} from './rules2026.js?v=d81d82851b23';
-import {simulateMatch,SIMULATION_MODEL,battleProbability,createMatchState,advanceMatch,matchOutcome,objectivePreview,upgradeMatchState} from './match-sim.js?v=d81d82851b23';
-import {forcedObjective} from './objective-play.js?v=d81d82851b23';
-import {PLAYER_LANE_STYLE} from './lane-calibration-2026.js?v=d81d82851b23';
-export {championCombatProfile,championCombat,combatLabels,phaseStrength,fightStage} from './champion-combat.js?v=d81d82851b23';
-import {compositionProfile,compositionMatchup,compositionLabels} from './composition.js?v=d81d82851b23';
+import {draftCounterThreat} from './draft-matchups.js?v=39e359545a84';
+import {draftMetaEvent} from './draft-meta.js?v=39e359545a84';
+import {buildAutoDraftMeta} from './auto-draft-meta.js?v=39e359545a84';
+import {championSynergy,synergyKey} from './champion-synergy.js?v=39e359545a84';
+import {start2026Cup,begin2026International,advance2026Phase,groupPoints,migrate2026SecondHalf} from './rules2026.js?v=39e359545a84';
+import {simulateMatch,SIMULATION_MODEL,battleProbability,createMatchState,advanceMatch,matchOutcome,objectivePreview,upgradeMatchState} from './match-sim.js?v=39e359545a84';
+import {forcedObjective} from './objective-play.js?v=39e359545a84';
+import {PLAYER_LANE_STYLE} from './lane-calibration-2026.js?v=39e359545a84';
+export {championCombatProfile,championCombat,combatLabels,phaseStrength,fightStage} from './champion-combat.js?v=39e359545a84';
+import {compositionProfile,compositionMatchup,compositionLabels} from './composition.js?v=39e359545a84';
 export const ROLES = ['TOP','JGL','MID','BOT','SUP'];
 export const ROLE_NAMES = {TOP:'탑',JGL:'정글',MID:'미드',BOT:'원딜',SUP:'서포터'};
 export const PROGRAMS = {balanced:'균형 훈련',mechanics:'개인 기량',champion:'챔피언 집중',scrim:'팀 스크림',rest:'휴식'};
@@ -692,6 +692,6 @@ export function simulateSeries(s,m) {for(let guard=0;guard<5&&m.status!=='done';
 export function autoOwnSeries(s,matchId) {if(s.activeMatch){if(s.activeMatch.matchId!==matchId)throw Error('진행 중인 다른 경기를 먼저 마쳐 주세요.');advanceOwnMatch(s,'auto',true);}const m=s.matches.find(m=>m.id===matchId);if(!m||!m.teams.includes(s.myTeam)||m.date>s.date)throw Error('진행할 수 없는 경기입니다.');if(s.activeDraft){completeDraft(s,s.activeDraft);autoAssignDraft(s,s.activeDraft);confirmDraftAssignments(s.activeDraft);commitOwnDraft(s);}simulateSeries(s,m);s.viewing={matchId:m.id,setIndex:m.sets.length-1};return m;}
 // Completed modern logs are reproducible from seed + recorded decisions. Keep live
 // prefixes intact; never mutate the in-memory match while writing a save.
-export function serializeSave(s){return JSON.stringify(s,function(key,value){return key==='events'&&['event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19',SIMULATION_MODEL].includes(this.simulationReplay?.model)?[]:value;});}
+export function serializeSave(s){return JSON.stringify(s,function(key,value){return key==='events'&&['event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20',SIMULATION_MODEL].includes(this.simulationReplay?.model)?[]:value;});}
 
 export function migrateSeasonFormat(s){return DB.season?.competitionFormat===2026?migrate2026SecondHalf(s):false;}
