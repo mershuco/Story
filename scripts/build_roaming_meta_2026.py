@@ -103,10 +103,12 @@ def build(source,chain,chain_teams):
   if world['event']!='WORLDS' or world['bans'] is not None:continue
   scope_key,stage,region=scope({'league':'WLDs','date':world['date'],'playoffs':'0'})
   games.append({**world,'event':scope_key,'stage':stage,'region':region,'teams':None,'source':'chain'})
+ enc=json.loads((ROOT/'research/2026/enc26-asia-sample.json').read_text())
+ games.extend({**g,'source':'rft'} for g in enc['records'])
  rows=C.defaultdict(list); examples=[]; extra=[]
  for g in sorted(games,key=lambda g:(g['date'],g['id'])):
   rows[g['event'],g['stage'],g['patch'],g['region']].append(g)
-  if g['event'] in ('EWC','KESPA'):extra.append({k:g[k] for k in ['id','event','stage','patch','date','set','bans','lineups']})
+  if g['event'] in ('EWC','KESPA','ENC_ASIA'):extra.append({k:g[k] for k in ['id','event','stage','patch','date','set','bans','lineups']})
   for side,lineup in enumerate(g['lineups']):
    bot=next(p for p in lineup if p[1]=='BOT')
    if bot[0] in MARKSMEN:continue
@@ -137,7 +139,7 @@ def build(source,chain,chain_teams):
     totalGames=n,banKnownGames=known,firstDate=min(g['date'] for g in sets),lastDate=max(g['date'] for g in sets),verified=True,estimated=False,
     source=sorted({g['source'] for g in sets}),champions=champions,bottomDuos=[[a,b,n] for (a,b),n in sorted(duos.items())]))
  return dict(season=2026,source=SOURCE,sha256=digest,audit=dict(audit),scope='Complete rows in the pinned sources; full tournament completeness and actual support routes not inferred.',
-  coverageNotes={'16.12.1':{'verifiedPatchUse':True,'verifiedChampionData':False,
+  coverageNotes={'16.12.1':{'verifiedPatchUse':True,'verifiedChampionData':True,'verifiedGameCount':len(enc['records']),'scoreboard':enc['source'],
     'event':'Esports Nations Cup Asia and SEA/Oceania Qualifiers','source':'https://liquipedia.net/leagueoflegends/Esports_Nations_Cup/2026/Asia'}},
   supplementSource='https://chaincc.lol/free/data/',stages={g['id']:g['stage'] for g in games},reports=reports,nonMarksmanGames=examples,extraDraftRecords=extra)
 

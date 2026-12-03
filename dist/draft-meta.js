@@ -1,6 +1,6 @@
 export const META_ROLES=['TOP','JGL','MID','BOT','SUP'];
 export function draftMetaEvent(competition,phase='',date='2026-01-01'){
- if(['EWC','KESPA'].includes(competition))return competition;
+ if(['EWC','KESPA','ENC_ASIA'].includes(competition))return competition;
  if(competition==='CUP')return 'LCK_CUP';
  if(competition==='REGULAR'&&phase==='REG12')return 'LCK_REG12';
  if(competition==='REGULAR')return ['REG34','REG35','REG345'].includes(phase)||date.slice(5)>='07-01'?'LCK_REG34':'LCK_REG12';
@@ -8,7 +8,7 @@ export function draftMetaEvent(competition,phase='',date='2026-01-01'){
  if(['SEASON_PI','SEASON_PO','PLAYOFFS'].includes(competition))return 'LCK_PLAYOFFS';
  return ['FST','MSI','WORLDS'].includes(competition)?competition:null;
 }
-const LABELS={EWC:'Esports World Cup',KESPA:'KeSPA Cup',LCK_CUP:'LCK CUP',FST:'First Stand',LCK_REG12:'LCK 정규 1·2R',LCK_ROAD:'Road to MSI',LCK_REG34:'LCK 정규 3~5R',LCK_PLAYOFFS:'LCK 플레이인·플레이오프',MSI:'MSI',WORLDS:'월즈'};
+const LABELS={ENC_ASIA:'ENC 아시아 예선 표본',EWC:'Esports World Cup',KESPA:'KeSPA Cup',LCK_CUP:'LCK CUP',FST:'First Stand',LCK_REG12:'LCK 정규 1·2R',LCK_ROAD:'Road to MSI',LCK_REG34:'LCK 정규 3~5R',LCK_PLAYOFFS:'LCK 플레이인·플레이오프',MSI:'MSI',WORLDS:'월즈'};
 export function draftMetaView(data,{date,competition,phase,patch,mode='event'}){
  if(data.season?.startYear!==2026)return null;
  const event=draftMetaEvent(competition,phase,date),referenceDate='2026-'+date.slice(5)+'T00:00:00';

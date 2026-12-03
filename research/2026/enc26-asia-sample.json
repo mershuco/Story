@@ -1,0 +1,19 @@
+{
+ "source": "https://www.rft.gg/match/70999-japan-vs-team-mongolia-2026-06-21",
+ "patchSource": "https://lol.fandom.com/wiki/Esports_Nations_Cup_2026/Online_Qualifiers/Asia",
+ "scope": "Japan versus Mongolia, all three games in this series. The qualifier as a whole has not been reconciled. Bans are excluded from this sample.",
+ "records": [
+  {
+   "id":"enc-asia-70999-1","event":"ENC_ASIA","stage":"qualifier","region":"INT","patch":"16.12.1","date":"2026-06-21","set":1,"bans":null,"teams":["Team Mongolia","Japan"],
+   "lineups":[[["Rumble","TOP","EQon",0],["Ambessa","JGL","Yuuji",0],["Syndra","MID","River",0],["Varus","BOT","Jawkan",0],["Braum","SUP","Trillv",0]],[["Jax","TOP","Momo",1],["Naafiri","JGL","HRK",1],["Ahri","MID","Enapon",1],["Senna","BOT","MayR",1],["Nautilus","SUP","Kurahuto",1]]]
+  },
+  {
+   "id":"enc-asia-70999-2","event":"ENC_ASIA","stage":"qualifier","region":"INT","patch":"16.12.1","date":"2026-06-21","set":2,"bans":null,"teams":["Japan","Team Mongolia"],
+   "lineups":[[["Gnar","TOP","Momo",0],["Pantheon","JGL","HRK",0],["Viktor","MID","Enapon",0],["Jhin","BOT","MayR",0],["Leona","SUP","Kurahuto",0]],[["KSante","TOP","EQon",1],["XinZhao","JGL","Yuuji",1],["Orianna","MID","River",1],["Ezreal","BOT","Jawkan",1],["Karma","SUP","Trillv",1]]]
+  },
+  {
+   "id":"enc-asia-70999-3","event":"ENC_ASIA","stage":"qualifier","region":"INT","patch":"16.12.1","date":"2026-06-21","set":3,"bans":null,"teams":["Japan","Team Mongolia"],
+   "lineups":[[["Renekton","TOP","Momo",0],["Hecarim","JGL","HRK",0],["Aurora","MID","Enapon",0],["Mel","BOT","MayR",0],["Skarner","SUP","Kurahuto",0]],[["Illaoi","TOP","EQon",1],["MonkeyKing","JGL","Yuuji",1],["Hwei","MID","River",1],["KogMaw","BOT","Jawkan",1],["Lulu","SUP","Trillv",1]]]
+  }
+ ]
+}

@@ -45,6 +45,7 @@ export function patchAt(date,competition='') {
  if(DB?.season?.startYear===2026){
   if(competition==='WORLDS')return '16.20.1';
   if(competition==='FST')return DB.season.eventPatches?.FST??'16.5.1';
+  if(competition==='ENC_ASIA')return '16.12.1';
   if(competition==='EWC')return '16.13.1';
   if(competition==='KESPA')return date.slice(5)>='08-17'?'16.16.1':date.slice(5)>='08-03'?'16.15.1':'16.14.1';
   if(competition==='MSI')return DB.season.eventPatches?.MSI??'16.13.1';
@@ -332,7 +333,7 @@ function firstSelection(s,m,choice){
 }
 export function metaScrimOptions(){
  if(!DB.roamingTuning)return [];
- const events={EWC:'EWC 본선',KESPA:'KeSPA Cup'};
+ const events={ENC_ASIA:'ENC 아시아 예선 표본',EWC:'EWC 본선',KESPA:'KeSPA Cup'};
  const options=new Map();
  for(const g of DB.draftMeta.records){
   if(!events[g.event])continue;

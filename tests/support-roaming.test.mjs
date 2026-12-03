@@ -29,6 +29,10 @@ test('real MSI and EWC data preserve raw counts and position-specific picks',()=
  for(const [id,expected] of [['Camille',16],['Bard',15],['Poppy',1]])
   assert.equal(msi.reduce((n,r)=>n+byRole(r,id,'SUP'),0),expected);
  assert.equal(ewc.totalGames,51);
+ const enc=observed.reports.find(r=>r.tournament==='ENC_ASIA');
+ assert.equal(enc.totalGames,3);
+ assert.equal(enc.banKnownGames,0);
+ assert.equal(byRole(enc,'Mel','BOT'),1);
  assert.equal(ewc.champions.find(c=>c.championId==='Poppy').banCount,38);
  assert.equal(byRole(ewc,'Poppy','SUP'),1);
  assert.equal(byRole(ewc,'Syndra','BOT'),4);
@@ -82,6 +86,7 @@ test('the EWC and KeSPA practice path keeps its selected patch and league schedu
  assert(match.exhibition);
  assert(!E.scheduled(s).includes(match));
  assert.equal(E.createMetaScrim(s,'KESPA:16.15.1','HLE'),match);
- assert.equal(E.metaScrimOptions().length,4);
+ assert.equal(E.metaScrimOptions().length,5);
+ assert.equal(E.newDraft(s,E.createMetaScrim(s,'ENC_ASIA:16.12.1','HLE')).patch,'16.12.1');
  assert.equal(E.createMetaScrim(s,'EWC:16.13.1','HLE').competition,'EWC');
 });
