@@ -1,7 +1,7 @@
-import {attachBattleAnnouncements,killRevealProgress} from './battle-announcements.js?v=1ef42acadba2';
-import {structurePosition} from './broadcast-hud.js?v=1ef42acadba2';
-import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=1ef42acadba2';
-import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=1ef42acadba2';
+import {attachBattleAnnouncements,killRevealProgress} from './battle-announcements.js?v=4ca2d8035366';
+import {structurePosition} from './broadcast-hud.js?v=4ca2d8035366';
+import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=4ca2d8035366';
+import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=4ca2d8035366';
 // Deterministic highlight reconstruction. This layer never changes match results or save RNG.
 const ROLES=['TOP','JGL','MID','BOT','SUP'];
 const BASE={blue:[63,537],red:[537,63]};
@@ -155,8 +155,11 @@ export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={})
 export function sampleScene(scene,progress){
  const p=clamp(progress,0,1),deathAt=new Map(scene.kills.map((kill,i)=>[kill.victim,killRevealProgress(scene,kill,i)]));
  const actors=scene.actors.map(actor=>{
-  const travelTime=scene.lanePlayback?.active.includes(actor.id)?.38:.65;
-  const move=clamp(p/travelTime,0,1),points=actor.path,lengths=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1])),total=lengths.reduce((a,b)=>a+b,0);let travelled=move*total,x=points[0][0],y=points[0][1];
+  const laneActor=scene.lanePlayback?.active.includes(actor.id),death=deathAt.get(actor.id);
+  const arrival=laneActor ? .38 : (death??.98);
+  const travel=clamp(p/arrival,0,1);
+  // Keep the approach decisive while carrying the rotation through the end of the shot.
+  const move=laneActor||death!==undefined?travel:travel*(1.55-.55*travel),points=actor.path,lengths=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1])),total=lengths.reduce((a,b)=>a+b,0);let travelled=move*total,x=points[0][0],y=points[0][1];
   for(let i=0;i<lengths.length;i++){const ratio=lengths[i]?Math.min(1,travelled/lengths[i]):1;x=points[i][0]+(points[i+1][0]-points[i][0])*ratio;y=points[i][1]+(points[i+1][1]-points[i][1])*ratio;if(travelled<=lengths[i])break;travelled-=lengths[i];}
   const hpProgress=clamp((p-.38)/.4,0,1),hp=actor.hpFrom+(actor.hpTo-actor.hpFrom)*hpProgress;
   return {...actor,x,y,hp,visibleDeath:actor.alreadyDead||p>=(deathAt.get(actor.id)??Infinity),recalling:scene.kind==='recall'&&p<.7};

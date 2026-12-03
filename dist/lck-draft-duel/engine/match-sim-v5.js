@@ -1,7 +1,7 @@
-import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=1ef42acadba2';
-import {compositionMatchup} from './composition-v5.js?v=1ef42acadba2';
-import {phaseStrength} from './champion-combat.js?v=1ef42acadba2';
-import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives-v5.js?v=1ef42acadba2';
+import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=4ca2d8035366';
+import {compositionMatchup} from './composition-v5.js?v=4ca2d8035366';
+import {phaseStrength} from './champion-combat.js?v=4ca2d8035366';
+import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives-v5.js?v=4ca2d8035366';
 export {goldInfluence,battleFactors,battleProbability,matchRandom};
 export const SIMULATION_MODEL='event-v5';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

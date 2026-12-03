@@ -1,12 +1,12 @@
-import {roamingEnabled,roamingTime,offLaneMultiplier,supportQuestValues} from './support-roaming.js?v=1ef42acadba2';
-import {accountIncome,fractionalIncome,availableFarmMinutes,botQuestReward,killReward} from './match-economy.js?v=1ef42acadba2';
-import {laningFarmRate,damageRate} from './laning.js?v=1ef42acadba2';
-import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=1ef42acadba2';
+import {roamingEnabled,roamingTime,offLaneMultiplier,supportQuestValues} from './support-roaming.js?v=4ca2d8035366';
+import {accountIncome,fractionalIncome,availableFarmMinutes,botQuestReward,killReward} from './match-economy.js?v=4ca2d8035366';
+import {laningFarmRate,damageRate} from './laning.js?v=4ca2d8035366';
+import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=4ca2d8035366';
 // Persistent structures, player economy and vision. Numerical coefficients are
 // game estimates; damage is resolved per scene, not with LoL's server combat.
-import {phaseStrength} from './champion-combat.js?v=1ef42acadba2';
-import {buffCoverage,structurePressure} from './objective-effects.js?v=1ef42acadba2';
-import {adjustedGoldLead,combatHealth,gainFarmExperience,MATCH_GOLD,structureGold,use2026Balance,plateGold} from './match-balance.js?v=1ef42acadba2';
+import {phaseStrength} from './champion-combat.js?v=4ca2d8035366';
+import {buffCoverage,structurePressure} from './objective-effects.js?v=4ca2d8035366';
+import {adjustedGoldLead,combatHealth,gainFarmExperience,MATCH_GOLD,structureGold,use2026Balance,plateGold} from './match-balance.js?v=4ca2d8035366';
 export const LANES=['top','mid','bot'];
 export const ZONES=['blueTop','blueBot','redTop','redBot','riverTop','riverBot'];
 export const TOWER_HP=[2700,3200,3600];

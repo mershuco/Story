@@ -1,10 +1,10 @@
-import * as E from './engine/engine.js?v=1ef42acadba2';
-import {buildTimeline} from './engine/timeline.js?v=1ef42acadba2';
-import {viewerMarkup,paintScene} from './engine/spectator.js?v=1ef42acadba2';
-import {playbackIncrement} from './engine/power-play-ui.js?v=1ef42acadba2';
-import {refreshViewer} from './engine/viewer-layout.js?v=1ef42acadba2';
-import {runSharedMatch} from './model.js?v=1ef42acadba2';
-import {button,badge,championImage,esc,playerName,sheet,teamIcon,teamName} from './ui.js?v=1ef42acadba2';
+import * as E from './engine/engine.js?v=4ca2d8035366';
+import {buildTimeline} from './engine/timeline.js?v=4ca2d8035366';
+import {viewerMarkup,paintScene,advanceViewerScene} from './engine/spectator.js?v=4ca2d8035366';
+import {playbackIncrement} from './engine/power-play-ui.js?v=4ca2d8035366';
+import {refreshViewer} from './engine/viewer-layout.js?v=4ca2d8035366';
+import {runSharedMatch} from './model.js?v=4ca2d8035366';
+import {button,badge,championImage,esc,playerName,sheet,teamIcon,teamName} from './ui.js?v=4ca2d8035366';
 
 export {runSharedMatch};
 
@@ -69,16 +69,23 @@ export function mountMatch(root,initial,rules,{getClockOffset,onNext,onHome}){
    ui.viewerPlaying=index<timeline.length;
   }else if(ui.viewerPlaying){
    const elapsed=lastTimestamp?Math.min(120,timestamp-lastTimestamp):0;
-   ui.sceneProgress=Math.min(1,ui.sceneProgress+playbackIncrement(timeline[ui.viewerIndex],ui.sceneProgress,elapsed,ui.viewerSpeed));
-   if(ui.sceneProgress>=1){
+   const scene=timeline[ui.viewerIndex];
+   const progress=ui.sceneProgress+playbackIncrement(scene,ui.sceneProgress,elapsed,ui.viewerSpeed);
+   ui.sceneProgress=Math.min(1,progress);
+   if(progress>=1){
     if(oneScene||ui.viewerIndex>=timeline.length-1){ui.viewerPlaying=false;render();}
-    else{ui.viewerIndex++;ui.sceneProgress=0;}
+    else{
+     const remainingMs=(progress-1)/playbackIncrement(scene,0,1,ui.viewerSpeed);
+     ui.viewerIndex++;
+     ui.sceneProgress=Math.min(1,playbackIncrement(timeline[ui.viewerIndex],0,remainingMs,ui.viewerSpeed));
+    }
    }
   }
   lastTimestamp=timestamp;
   const done=ui.viewerIndex===timeline.length-1&&ui.sceneProgress>=1;
   if(shown!==ui.viewerIndex||showEnded!==done){
-   render();shown=ui.viewerIndex;showEnded=done;
+   if(done||showEnded||!advanceViewerScene(context))render();
+   shown=ui.viewerIndex;showEnded=done;
   }else if(ui.viewerPlaying)paintScene(context);
   frameId=requestAnimationFrame(frame);
  };

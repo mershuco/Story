@@ -1,5 +1,5 @@
 // Accounted income and an earnings-based approximation of the 2026 bounty rules.
-import {MATCH_GOLD} from './match-balance.js?v=1ef42acadba2';
+import {MATCH_GOLD} from './match-balance.js?v=4ca2d8035366';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const INCOME_LABELS={starting:'시작 골드',passive:'자동 수입',lane:'라인 CS',plates:'포탑 방패',supportItem:'서포터 아이템',jungle:'정글 CS',kills:'처치',assists:'어시스트',firstBlood:'첫 킬',shutdown:'챔피언 현상금',structures:'구조물 파괴',firstTower:'첫 포탑',objectives:'오브젝트',objectiveBounty:'오브젝트 현상금',sideLane:'추가 라인 자원',sideJungle:'추가 정글 자원',previous:'이전 규칙 수입',other:'기타'};
 export function initializeEconomy(s,{migrated=false}={}){

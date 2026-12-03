@@ -1,7 +1,7 @@
-import {synergySpikeLabel} from './champion-synergy.js?v=1ef42acadba2';
-import {draftConfirmMarkup} from './draft-confirm.js?v=1ef42acadba2';
-import {observedSkillTrios} from './season-meta-insights.js?v=1ef42acadba2';
-import {draftSynergies} from './draft-synergies.js?v=1ef42acadba2';
+import {synergySpikeLabel} from './champion-synergy.js?v=4ca2d8035366';
+import {draftConfirmMarkup} from './draft-confirm.js?v=4ca2d8035366';
+import {observedSkillTrios} from './season-meta-insights.js?v=4ca2d8035366';
+import {draftSynergies} from './draft-synergies.js?v=4ca2d8035366';
 
 const PAGE_SIZE = 12;
 
