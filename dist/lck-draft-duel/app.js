@@ -196,7 +196,14 @@ root.addEventListener('submit',event=>{
  const values=Object.fromEntries(new FormData(form));
  if(form.dataset.form==='create')perform(async()=>{
   const key=newToken();
-  const created=await request('/rooms',{bestOf:Number(values.bestOf),simulationModel:SIMULATION_MODEL,metaId:values.metaId},key);
+  const settings={bestOf:Number(values.bestOf),simulationModel:SIMULATION_MODEL,metaId:values.metaId};
+  let created;
+  try{created=await request('/rooms',settings,key);}
+  catch(error){
+   // Cached Pages releases and the room server can activate at different times.
+   if(error.status!==409||error.message!=='페이지를 새로고침한 뒤 방을 만들어 주세요.'||settings.simulationModel!=='event-v21')throw error;
+   created=await request('/rooms',{...settings,simulationModel:'event-v20'},key);
+  }
   if(created.room.metaId!==values.metaId)throw Error('선택한 대회 메타로 방을 만들 수 없습니다. 잠시 후 다시 시도해 주세요.');
   enter(created,key);
  });
