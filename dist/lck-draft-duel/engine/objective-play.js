@@ -1,6 +1,6 @@
-import {MATCH_GOLD,combatHealth,structureGold,use2026Balance,plateGold} from './match-balance.js?v=84201acec732';
-import {nextBuilding,siegeBaseDamage,sideResourceEstimate,visionControl} from './rift-state.js?v=84201acec732';
-import {objectiveBountyAmount} from './objective-bounties.js?v=84201acec732';
+import {MATCH_GOLD,combatHealth,structureGold,use2026Balance,plateGold} from './match-balance.js?v=1ef42acadba2';
+import {nextBuilding,siegeBaseDamage,sideResourceEstimate,visionControl} from './rift-state.js?v=1ef42acadba2';
+import {objectiveBountyAmount} from './objective-bounties.js?v=1ef42acadba2';
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const other=(s,id)=>s.teams.find(team=>team!==id);

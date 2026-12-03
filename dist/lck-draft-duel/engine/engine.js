@@ -1,15 +1,15 @@
-import {draftCounterThreat} from './draft-matchups.js?v=84201acec732';
-import {buildRoamingInput,offMetaCarry,roamDraftIntent,roamingStage,roamingSupport,supportProfile} from './support-roaming.js?v=84201acec732';
-import {championLaneCounter} from './lane-counters.js?v=84201acec732';
-import {draftMetaEvent} from './draft-meta.js?v=84201acec732';
-import {buildAutoDraftMeta} from './auto-draft-meta.js?v=84201acec732';
-import {championSynergy,synergyKey} from './champion-synergy.js?v=84201acec732';
-import {start2026Cup,begin2026International,advance2026Phase,groupPoints,migrate2026SecondHalf} from './rules2026.js?v=84201acec732';
-import {simulateMatch,SIMULATION_MODEL,battleProbability,matchRandom,createMatchState,advanceMatch,matchOutcome,objectivePreview,upgradeMatchState} from './match-sim.js?v=84201acec732';
-import {forcedObjective} from './objective-play.js?v=84201acec732';
-import {PLAYER_LANE_STYLE} from './lane-calibration-2026.js?v=84201acec732';
-export {championCombatProfile,championCombat,combatLabels,phaseStrength,fightStage} from './champion-combat.js?v=84201acec732';
-import {compositionProfile,compositionMatchup,compositionLabels} from './composition.js?v=84201acec732';
+import {draftCounterThreat} from './draft-matchups.js?v=1ef42acadba2';
+import {buildRoamingInput,offMetaCarry,roamDraftIntent,roamingStage,roamingSupport,supportProfile} from './support-roaming.js?v=1ef42acadba2';
+import {championLaneCounter} from './lane-counters.js?v=1ef42acadba2';
+import {draftMetaEvent} from './draft-meta.js?v=1ef42acadba2';
+import {buildAutoDraftMeta} from './auto-draft-meta.js?v=1ef42acadba2';
+import {championSynergy,synergyKey} from './champion-synergy.js?v=1ef42acadba2';
+import {start2026Cup,begin2026International,advance2026Phase,groupPoints,migrate2026SecondHalf} from './rules2026.js?v=1ef42acadba2';
+import {simulateMatch,SIMULATION_MODEL,battleProbability,matchRandom,createMatchState,advanceMatch,matchOutcome,objectivePreview,upgradeMatchState} from './match-sim.js?v=1ef42acadba2';
+import {forcedObjective} from './objective-play.js?v=1ef42acadba2';
+import {PLAYER_LANE_STYLE} from './lane-calibration-2026.js?v=1ef42acadba2';
+export {championCombatProfile,championCombat,combatLabels,phaseStrength,fightStage} from './champion-combat.js?v=1ef42acadba2';
+import {compositionProfile,compositionMatchup,compositionLabels} from './composition.js?v=1ef42acadba2';
 export const ROLES = ['TOP','JGL','MID','BOT','SUP'];
 export const ROLE_NAMES = {TOP:'탑',JGL:'정글',MID:'미드',BOT:'원딜',SUP:'서포터'};
 export const PROGRAMS = {balanced:'균형 훈련',mechanics:'개인 기량',champion:'챔피언 집중',scrim:'팀 스크림',rest:'휴식'};
@@ -45,6 +45,7 @@ export function patchAt(date,competition='') {
  if(DB?.season?.startYear===2026){
   if(competition==='WORLDS')return '16.20.1';
   if(competition==='FST')return DB.season.eventPatches?.FST??'16.5.1';
+  if(competition==='ENC_ASIA')return '16.12.1';
   if(competition==='EWC')return '16.13.1';
   if(competition==='KESPA')return date.slice(5)>='08-17'?'16.16.1':date.slice(5)>='08-03'?'16.15.1':'16.14.1';
   if(competition==='MSI')return DB.season.eventPatches?.MSI??'16.13.1';
@@ -332,7 +333,7 @@ function firstSelection(s,m,choice){
 }
 export function metaScrimOptions(){
  if(!DB.roamingTuning)return [];
- const events={EWC:'EWC 본선',KESPA:'KeSPA Cup'};
+ const events={ENC_ASIA:'ENC 아시아 예선 표본',EWC:'EWC 본선',KESPA:'KeSPA Cup'};
  const options=new Map();
  for(const g of DB.draftMeta.records){
   if(!events[g.event])continue;

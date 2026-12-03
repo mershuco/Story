@@ -1,25 +1,25 @@
-import {roamingEnabled,roamingDecision,activeRoam,roamingParticipants,roamSnapshot,marksmanResistanceEdge,objectiveTempo} from './support-roaming.js?v=84201acec732';
-import {teamfightCounterEdge} from './teamfight-counters.js?v=84201acec732';
-import {deathTimerSeconds} from './death-timer.js?v=84201acec732';
-import * as legacyV10 from './match-sim-v10.js?v=84201acec732';
-import {initializeEconomy,killReward,settleDeathBounty,markBusy,botQuestReward} from './match-economy.js?v=84201acec732';
-import {LANING_END,laneEvent,lanePressure,localFightChance,dragonLaneControl,addFightDamage} from './laning.js?v=84201acec732';
-import {laneCounterEdge} from './lane-counters.js?v=84201acec732';
-import {estimateChampionDamage} from './champion-damage.js?v=84201acec732';
-import * as legacyV9 from './match-sim-v9.js?v=84201acec732';
-import {initializeBounties,updateBounties,claimObjectiveBounty} from './objective-bounties.js?v=84201acec732';
-import * as legacyV8 from './match-sim-v8.js?v=84201acec732';
-import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=84201acec732';
-import {compositionMatchup} from './composition.js?v=84201acec732';
-import {phaseStrength} from './champion-combat.js?v=84201acec732';
-import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives.js?v=84201acec732';
-import * as legacyV7 from './match-sim-v7.js?v=84201acec732';
-import * as legacyV6 from './match-sim-v6.js?v=84201acec732';
-import {initializeRift,creditPlayer,creditTeam,farmPlayers,tickRift,gainVision,visionFightGap,visionControl,pushLane,attackStructures,pushNarration,riftSnapshot,superPressure,finishingPlan,closingPressurePlan,collectSideResources,nextBuilding,waveclear} from './rift-state.js?v=84201acec732';
-import * as legacyV5 from './match-sim-v5.js?v=84201acec732';
-import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buffCoverage,objectivePower,structurePressure,objectiveSnapshot,DRAKES} from './objective-effects.js?v=84201acec732';
-import {MATCH_GOLD,adjustedGoldLead,combatHealth,fightCasualties,gainCombatExperience,setCombatHealth,use2026Balance} from './match-balance.js?v=84201acec732';
-import {canAttemptSteal,estimateExchange,evaluateObjective,objectiveLocation,objectiveParticipants,respawnStall,soulAtStake,stealChance} from './objective-play.js?v=84201acec732';
+import {roamingEnabled,roamingDecision,activeRoam,roamingParticipants,roamSnapshot,marksmanResistanceEdge,objectiveTempo,adaptiveResistanceEdge} from './support-roaming.js?v=1ef42acadba2';
+import {teamfightCounterEdge} from './teamfight-counters.js?v=1ef42acadba2';
+import {deathTimerSeconds} from './death-timer.js?v=1ef42acadba2';
+import * as legacyV10 from './match-sim-v10.js?v=1ef42acadba2';
+import {initializeEconomy,killReward,settleDeathBounty,markBusy,botQuestReward} from './match-economy.js?v=1ef42acadba2';
+import {LANING_END,laneEvent,lanePressure,localFightChance,dragonLaneControl,addFightDamage} from './laning.js?v=1ef42acadba2';
+import {laneCounterEdge} from './lane-counters.js?v=1ef42acadba2';
+import {estimateChampionDamage} from './champion-damage.js?v=1ef42acadba2';
+import * as legacyV9 from './match-sim-v9.js?v=1ef42acadba2';
+import {initializeBounties,updateBounties,claimObjectiveBounty} from './objective-bounties.js?v=1ef42acadba2';
+import * as legacyV8 from './match-sim-v8.js?v=1ef42acadba2';
+import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=1ef42acadba2';
+import {compositionMatchup} from './composition.js?v=1ef42acadba2';
+import {phaseStrength} from './champion-combat.js?v=1ef42acadba2';
+import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives.js?v=1ef42acadba2';
+import * as legacyV7 from './match-sim-v7.js?v=1ef42acadba2';
+import * as legacyV6 from './match-sim-v6.js?v=1ef42acadba2';
+import {initializeRift,creditPlayer,creditTeam,farmPlayers,tickRift,gainVision,visionFightGap,visionControl,pushLane,attackStructures,pushNarration,riftSnapshot,superPressure,finishingPlan,closingPressurePlan,collectSideResources,nextBuilding,waveclear} from './rift-state.js?v=1ef42acadba2';
+import * as legacyV5 from './match-sim-v5.js?v=1ef42acadba2';
+import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buffCoverage,objectivePower,structurePressure,objectiveSnapshot,DRAKES} from './objective-effects.js?v=1ef42acadba2';
+import {MATCH_GOLD,adjustedGoldLead,combatHealth,fightCasualties,gainCombatExperience,setCombatHealth,use2026Balance} from './match-balance.js?v=1ef42acadba2';
+import {canAttemptSteal,estimateExchange,evaluateObjective,objectiveLocation,objectiveParticipants,respawnStall,soulAtStake,stealChance} from './objective-play.js?v=1ef42acadba2';
 export {goldInfluence,battleFactors,battleProbability,matchRandom};
 export const SIMULATION_MODEL='event-v22';
 const LANE_SIMULATION_MODELS=['event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20','event-v21',SIMULATION_MODEL];
@@ -99,7 +99,7 @@ function combatEstimate(s,minute,kind,roles=null,execution=0,participants=null){
  const visionGap=visionFightGap(s,['dragon','elder'].includes(kind)?'dragon':['baron','grubs'].includes(kind)||s.version>=19&&kind==='herald'?'baron':s.battleLocation??'mid');
  const counter=s.version>=21?teamfightCounterEdge(participants[blue],participants[red],{minute,kind,
   health:p=>combatHealth(s,p,minute)}):0;
- const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap+counter+marksmanResistanceEdge(s)*10,scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
+ const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap+counter+marksmanResistanceEdge(s)*10+adaptiveResistanceEdge(s,participants,minute),scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
  return {probability:factors.probability,matchup,factors,effects,visionGap};
 }
 export function objectivePreview(s){

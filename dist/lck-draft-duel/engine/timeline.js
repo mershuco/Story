@@ -1,7 +1,7 @@
-import {attachBattleAnnouncements,killRevealProgress} from './battle-announcements.js?v=84201acec732';
-import {structurePosition} from './broadcast-hud.js?v=84201acec732';
-import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=84201acec732';
-import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=84201acec732';
+import {attachBattleAnnouncements,killRevealProgress} from './battle-announcements.js?v=1ef42acadba2';
+import {structurePosition} from './broadcast-hud.js?v=1ef42acadba2';
+import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=1ef42acadba2';
+import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=1ef42acadba2';
 // Deterministic highlight reconstruction. This layer never changes match results or save RNG.
 const ROLES=['TOP','JGL','MID','BOT','SUP'];
 const BASE={blue:[63,537],red:[537,63]};

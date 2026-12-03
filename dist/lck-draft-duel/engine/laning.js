@@ -1,8 +1,8 @@
-import {championCombatProfile, phaseStrength} from './champion-combat.js?v=84201acec732';
-import {activeChampionSynergies} from './champion-synergy.js?v=84201acec732';
-import {roamingEnabled,activeRoam,roamingParticipants,marksmanResistanceEdge} from './support-roaming.js?v=84201acec732';
-import {use2026Balance} from './match-balance.js?v=84201acec732';
-import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=84201acec732';
+import {championCombatProfile, phaseStrength} from './champion-combat.js?v=1ef42acadba2';
+import {activeChampionSynergies} from './champion-synergy.js?v=1ef42acadba2';
+import {roamingEnabled,activeRoam,roamingParticipants,marksmanResistanceEdge} from './support-roaming.js?v=1ef42acadba2';
+import {use2026Balance} from './match-balance.js?v=1ef42acadba2';
+import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=1ef42acadba2';
 export {LANE_ROLES};
 
 export const LANING_END = 15;

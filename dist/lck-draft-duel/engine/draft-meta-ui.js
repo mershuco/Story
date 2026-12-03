@@ -1,8 +1,8 @@
-import {draftSynergyMarkup} from './draft-synergy-ui.js?v=84201acec732';
-import {draftMetaView,META_ROLES} from './draft-meta.js?v=84201acec732';
-import {draftAdvice} from './draft-advice.js?v=84201acec732';
-import {championInsightMarkup,observedRoamingMarkup} from './season-meta-insights.js?v=84201acec732';
-import {draftConfirmMarkup} from './draft-confirm.js?v=84201acec732';
+import {draftSynergyMarkup} from './draft-synergy-ui.js?v=1ef42acadba2';
+import {draftMetaView,META_ROLES} from './draft-meta.js?v=1ef42acadba2';
+import {draftAdvice} from './draft-advice.js?v=1ef42acadba2';
+import {championInsightMarkup,observedRoamingMarkup} from './season-meta-insights.js?v=1ef42acadba2';
+import {draftConfirmMarkup} from './draft-confirm.js?v=1ef42acadba2';
 export function draftMetaMarkup(c,d,m){
  const {data,state:s,ui,E,esc,img,btn}=c;
  const scoped=d.competition==='DUEL'&&d.matchPhase!=='DUEL';
