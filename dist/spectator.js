@@ -9,8 +9,9 @@ import {laneWaveMarkup,laneAttackMarkup,laneActionNarration,paintLaneEffects} fr
 import {resultDamageRows} from './champion-damage.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const clockLabel=seconds=>`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
-function titleForKind(kind){return {'herald-charge':'전령 돌진','objective-stall':'오브젝트 견제','finish-push':'넥서스 우선 공성','baron-push':'바론 강화 공성','trade-push':'오브젝트 교환 공성',waveclear:'수비·미니언 정리',opening:'라인 배치',laning:'동시 라인전','lane-transition':'운영 전환','solo-kill':'솔로킬','duo-kill':'바텀 듀오킬',gank:'갱킹',dive:'다이브',skirmish:'소규모 교전',dragon:'드래곤',herald:'협곡의 전령',grubs:'공허 유충',elder:'장로 드래곤',split:'사이드 압박',farm:'자원 확보',trade:'골드 교환',vision:'시야 장악','objective-setup':'오브젝트 판단','baron-setup':'바론 시야',baron:'바론',siege:'공성',teamfight:'한타',flank:'측면 진입',recall:'귀환 · 정비',nexus:'넥서스'}[kind]??'교전';}
+function titleForKind(kind){return {'herald-charge':'전령 돌진','objective-stall':'오브젝트 견제','finish-push':'넥서스 우선 공성','baron-push':'바론 강화 공성','trade-push':'오브젝트 교환 공성',waveclear:'수비·미니언 정리','support-roam':'서포터 로밍','support-roam-impact':'정글·서폿 합류','roam-counterplay':'바텀 대응','support-roam-return':'바텀 복귀',opening:'라인 배치',laning:'동시 라인전','lane-transition':'운영 전환','solo-kill':'솔로킬','duo-kill':'바텀 듀오킬',gank:'갱킹',dive:'다이브',skirmish:'소규모 교전',dragon:'드래곤',herald:'협곡의 전령',grubs:'공허 유충',elder:'장로 드래곤',split:'사이드 압박',farm:'자원 확보',trade:'골드 교환',vision:'시야 장악','objective-setup':'오브젝트 판단','baron-setup':'바론 시야',baron:'바론',siege:'공성',teamfight:'한타',flank:'측면 진입',recall:'귀환 · 정비',nexus:'넥서스'}[kind]??'교전';}
 export function sceneNarration(scene,progress){
+ if(scene.kind.startsWith('support-roam')||scene.kind==='roam-counterplay')return scene.text;
  const lane=laneActionNarration(scene.lanePlayback,progress);if(lane)return lane;
  if(progress>=.8||scene.kind==='objective-stall'||scene.kind==='herald-charge')return scene.text;
  if(scene.objectiveMode==='steal-attempt')return '정글러가 강타 스틸을 위해 둥지로 접근합니다.';

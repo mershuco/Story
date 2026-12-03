@@ -1,3 +1,4 @@
+import {roamingEnabled,roamingTime,offLaneMultiplier,supportQuestValues} from './support-roaming.js';
 import {accountIncome,fractionalIncome,availableFarmMinutes,botQuestReward,killReward} from './match-economy.js';
 import {laningFarmRate,damageRate} from './laning.js';
 import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js';
@@ -27,12 +28,38 @@ export function creditTeam(s,id,amount,{roles=null,kind='shared',source='other'}
  const weights=players.map(p=>kind==='farm'?({TOP:1.1,JGL:.95,MID:1.25,BOT:1.3,SUP:.6}[p.role])*(1+clamp((p.k+.25*p.a-p.d*.7)*.012,-.16,.12)):kind==='objective'?(p.role==='JGL'?2:1):1),sum=weights.reduce((a,b)=>a+b,0);let left=amount;
  players.forEach((p,i)=>{const n=i===players.length-1?left:Math.floor(amount*weights[i]/sum);left-=n;creditPlayer(s,p.player,n,{source});});
 }
+function supportItemIncome(s,p,from,available,away){
+ const settings=s.input.roaming,trip=s.supportRoams[p.team],values=supportQuestValues(settings,p);
+ const minutes=Math.max(0,s.clock-Math.max(from,1.8));
+ if(values.completed)return minutes*54;
+ const together=Math.max(0,Math.min(minutes,available-away));
+ const awayWithWave=Math.min(away,available)*.31;
+ const income=(together+awayWithWave*offLaneMultiplier(settings,p.level))*3.15*values.minion+
+  (trip?.questHit&&awayWithWave>0?values.hit:0);
+ if(trip&&awayWithWave>0)trip.questHit=false;
+ const left=settings.quest[1]-(p.supportQuest??0),earned=Math.min(left,income);
+ p.supportQuest=(p.supportQuest??0)+earned;
+ return earned+minutes*12+Math.max(0,income-left)*.88;
+}
 export function farmPlayers(s,delta,{rng=()=>.5}={}){
  const from=s.clock-delta,tempo=.98+rng()*.04;
  for(const p of s.stats){
   const passiveMinutes=Math.max(0,s.clock-Math.max(from,s.version>=19?65/60:1+50/60));creditPlayer(s,p.player,fractionalIncome(s,p.player,'passive',passiveMinutes*MATCH_GOLD.passivePerMinute),{source:'passive'});
   const available=availableFarmMinutes(s,p,from,s.clock),skill=clamp((p.team===s.teams[0]?s.powerGap:-s.powerGap)*.002,-.06,.06),rate=p.role==='SUP'?.8:p.role==='JGL'?5.8:7.6;
-  const cs=available*tempo*(s.version>=15?laningFarmRate(s,p,from):rate*(1+skill)),source=p.role==='JGL'?'jungle':'lane',unit=s.version>=19?(p.role==='JGL'?(use2026Balance(s)?23.8:22):(use2026Balance(s)?21.5:20.5)):p.role==='JGL'?(s.version>=15?23:27):21;
+  const useRoam=roamingEnabled(s),away=useRoam?Math.min(available,roamingTime(s,p.team,from,s.clock)):0;
+  const baseCs=available*tempo*(s.version>=15?laningFarmRate(s,p,from):rate*(1+skill)),source=p.role==='JGL'?'jungle':'lane',unit=s.version>=19?(p.role==='JGL'?(use2026Balance(s)?23.8:22):(use2026Balance(s)?21.5:20.5)):p.role==='JGL'?(s.version>=15?23:27):21;
+  let cs=baseCs,experienceMinutes=available;
+  if(away>0&&p.role==='SUP'){
+   const multiplier=offLaneMultiplier(s.input.roaming,p.level);
+   cs*=1-(1-.31*multiplier)*away/available;
+   experienceMinutes-=(1-.42*multiplier)*away;
+  }
+  if(away>0&&p.role==='BOT'){
+   const trip=s.supportRoams[p.team],risk=trip.risk+(trip.frozen?.2:0);
+   const loss=clamp(.05+risk*.37-trip.safety*.13,0,.38);
+   cs*=1-loss*away/available;
+   experienceMinutes+=away*((s.input.roaming.soloXpRatio-1)*(1-risk*.5)-risk*.18);
+  }
   p.cs+=cs;creditPlayer(s,p.player,fractionalIncome(s,p.player,source,cs*unit),{source});
   if(s.version>=15){
    const quest=botQuestReward(s,p,{laneMinutes:available,awayMinutes:Math.max(0,s.clock-Math.max(from,1+5/60)-available),minions:cs});
@@ -41,10 +68,11 @@ export function farmPlayers(s,delta,{rng=()=>.5}={}){
   }
   if(use2026Balance(s)&&p.role==='SUP'){
    const questTime=Math.max(0,Math.min(s.clock,14)-Math.max(from,1.8)),upgradeTime=Math.max(0,s.clock-Math.max(from,14));
-   const supportGold=fractionalIncome(s,p.player,'supportItem',questTime*68+upgradeTime*54);
+   const income=useRoam?supportItemIncome(s,p,from,available,away):questTime*68+upgradeTime*54;
+   const supportGold=fractionalIncome(s,p.player,'supportItem',income);
    creditPlayer(s,p.player,supportGold,{source:'supportItem'});
   }
-  if(s.version>=19)gainFarmExperience(p,from,s.clock,available,cs,use2026Balance(s));
+  if(s.version>=19)gainFarmExperience(p,from,s.clock,experienceMinutes,cs,use2026Balance(s));
   else p.level=clamp(1+Math.floor(s.clock*.25+p.cs/40+(p.k+p.a*.25)*.12),1,18);
  }
 }
@@ -113,7 +141,8 @@ export function nextBuilding(s,attacker,lane){
 export function siegeBaseDamage(s,id,{lane='mid',dead=[],uncontested=false,roles=null}={}){
  const defender=other(s,id),baron=buffCoverage(s,'baron',id),supers=superPressure(s,id),clear=uncontested?waveclear(s,defender,lane,dead)*.22:waveclear(s,defender,lane,dead),c=profile(s,id)??{},survivors=s.stats.filter(p=>p.team===id&&(!roles||roles.includes(p.role))&&!dead.includes(p.player)&&!((s.respawnAt?.[p.player]??0)>s.clock)).length;
  const lead=adjustedGoldLead(s)*(id===s.teams[0]?1:-1),power=clamp(1+lead*goldInfluenceApprox(s.clock)/40000,.55,1.5),scaling=1+Math.max(0,s.clock-24)*.045;
- return {baron,supers,clear,survivors,base:survivors?survivors/5*(1450+(c.dps??1)*260+(c.poke??0)*100+survivors*130)*scaling*power*(1+structurePressure(s,id)+supers*.18)*(1-clear*(baron>.1?.32:.65)):0};
+ return {baron,supers,clear,survivors,base:survivors?survivors/5*(1450+(c.dps??1)*260+(c.poke??0)*100+survivors*130)*scaling*power*(1+structurePressure(s,id)+supers*.18+
+  (roamingEnabled(s)&&(!roles||roles.includes('BOT'))?(s.input.roaming.teams[id].carry.siege-.62)*.21:0))*(1-clear*(baron>.1?.32:.65)):0};
 }
 function closingCandidate(s,id,lane,atLane=null){
  const defender=other(s,id),base=s.structures[defender],l=base.lanes[lane],estimate=siegeBaseDamage(s,id,{lane});if(!estimate.survivors)return null;

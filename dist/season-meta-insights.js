@@ -74,3 +74,26 @@ export function observedSkillTrios(records,{patch,champion='',picked=[],availabl
  }
  return [...results.values()].sort((a,b)=>b.have-a.have||b.patchGames-a.patchGames||b.games-a.games||a.key.localeCompare(b.key));
 }
+
+export function observedRoamingMarkup(c,view){
+ const tuning=c.data.roamingTuning;if(!tuning)return '';
+ const records=view.records.filter(g=>g.patch===view.patch),total=records.length*2;
+ if(!total)return '';
+ const carries=new Map(),supports=new Map(),duos=new Map();
+ const bump=(map,id)=>map.set(id,(map.get(id)??0)+1);
+ for(const game of records)for(const lineup of game.lineups){
+  const bot=lineup.find(p=>p[1]==='BOT')[0],support=lineup.find(p=>p[1]==='SUP')[0];
+  const nonMarksman=tuning.carries[bot]&&tuning.carries[bot].type!=='marksman';
+  const roam=(tuning.supports[support]?.roam??0)>=.7;
+  if(nonMarksman)bump(carries,bot);
+  if(roam)bump(supports,support);
+  if(nonMarksman||roam)bump(duos,bot+':'+support);
+ }
+ const name=id=>c.E.database().champMap[id]?.name??id;
+ const list=(map,display)=>[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,n])=>display(id)+' '+n+'픽').join(' · ');
+ const amount=map=>[...map.values()].reduce((a,b)=>a+b,0);
+ return `<details class="meta-evidence"><summary>비원딜·로밍형 서포터 기용 기록</summary><p>현재 패치 ${records.length}세트 · 비원딜 ${amount(carries)}/${total}픽 · 로밍형 서포터 ${amount(supports)}/${total}픽</p>
+ <p>${c.esc(list(carries,name)||'비원딜 관측 없음')}</p><p>${c.esc(list(supports,name)||'로밍형 서포터 관측 없음')}</p>
+ ${duos.size?`<p>${c.esc(list(duos,id=>id.split(':').map(name).join(' + ')))}</p>`:''}
+ <p>포지션과 조합은 실전 기록입니다. 로밍형 분류와 경기의 이동·위험 계산은 게임 추정치를 사용합니다.</p></details>`;
+}
