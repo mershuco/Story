@@ -58,7 +58,8 @@ test('a hard counter raises solo kill frequency and earns its extra gold through
  shared.clock = 16;
  before.clock = 16;
  assert.equal(localFightChance(shared, 'top', participants), localFightChance(before, 'top', participants));
- assert.equal(laningFarmRate(shared, participants.B[0], 15), laningFarmRate(before, participants.B[0], 15));
+ assert.equal(laningFarmRate({...shared,version:19}, participants.B[0], 15), laningFarmRate(before, participants.B[0], 15));
+ assert(laningFarmRate(shared, participants.B[0], 15)>laningFarmRate(before, participants.B[0], 15));
 });
 
 test('line OVR, champion timing, and kill history raise the relevant lane odds', () => {

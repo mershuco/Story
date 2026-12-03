@@ -80,7 +80,7 @@ test('auto picks complete a registered bottom duo and use a real alternative if 
   assert.equal(support==='Lulu',!unavailable);
   const duo=duos.find(p=>p.bot===bot&&p.support===support);
   assert(duo);
-  assert.equal(!!duo.skill,!unavailable);
+  assert(duo.skill);
  }
 });
 

@@ -39,8 +39,9 @@ export function buildAutoDraftMeta(records, event, patch) {
    priority.set(id, (priority.get(id) ?? 0) + 1 / opening.length);
   }
  }
- const bottomDuos = new Map();
+ const bottomDuos = new Map(), pairs = new Set();
  for (const game of games) for (const lineup of game.lineups) {
+  for(let i=0;i<lineup.length;i++)for(let j=i+1;j<lineup.length;j++)pairs.add(synergyKey(lineup[i][0],lineup[j][0]));
   const bot = lineup.find(pick => pick[1] === 'BOT')[0];
   const support = lineup.find(pick => pick[1] === 'SUP')[0];
   const key = bot + ':' + support;
@@ -51,5 +52,5 @@ export function buildAutoDraftMeta(records, event, patch) {
   duo.games++;
   if (game.patch === primaryPatch) duo.patchGames++;
  }
- return {roles, champions, priority, weightedGames, openingGames:opening.length,bottomDuos:[...bottomDuos.values()]};
+ return {roles, champions, priority, pairs, weightedGames, openingGames:opening.length,bottomDuos:[...bottomDuos.values()]};
 }

@@ -443,7 +443,7 @@ function preferBottomDuos(rows,own,meta,fit,nextPickIsOurs) {
    if(!advances&&!(mask&freeRoles))continue;
    // Preserve an already complete duo before starting another one.
    const priority=(duo.skill?4:0)+2*Number(!missing.length)+Number(current);
-   const strength=advances?Math.min(5,duo.patchGames+duo.games*.25):0;
+   const strength=advances?Math.min(8,duo.patchGames+duo.games*.25)+(duo.skill?.strength??0)*12:0;
    const progress=advances?(missing.length===1?28:12+(nextPickIsOurs?7:0)):0;
    if(priority>tier||priority===tier&&progress+strength>bonus){
     tier=priority;bonus=progress+strength;
@@ -472,7 +472,7 @@ export function recommendations(s,d,limit=3) {
   if(needsEngage&&c.features.engage)best+=5;
   if(meta){
    if(needsMagic&&c.features.ap&&role==='MID')best+=3;
-   const combo=Math.max(0,...own.map(p=>championSynergy(synergyKey(c.id,p.champion))?.strength??0));
+   const combo=Math.max(0,...own.map(p=>{const key=synergyKey(c.id,p.champion);return meta.pairs.has(key)?championSynergy(key)?.strength??0:0;}));
    best+=combo*4;
    if(turn.kind==='ban')best+=(meta.priority.get(c.id)??0)*24*meta.openingGames/(meta.openingGames+8);
   }
@@ -685,6 +685,6 @@ export function simulateSeries(s,m) {for(let guard=0;guard<5&&m.status!=='done';
 export function autoOwnSeries(s,matchId) {if(s.activeMatch){if(s.activeMatch.matchId!==matchId)throw Error('진행 중인 다른 경기를 먼저 마쳐 주세요.');advanceOwnMatch(s,'auto',true);}const m=s.matches.find(m=>m.id===matchId);if(!m||!m.teams.includes(s.myTeam)||m.date>s.date)throw Error('진행할 수 없는 경기입니다.');if(s.activeDraft){completeDraft(s,s.activeDraft);autoAssignDraft(s,s.activeDraft);confirmDraftAssignments(s.activeDraft);commitOwnDraft(s);}simulateSeries(s,m);s.viewing={matchId:m.id,setIndex:m.sets.length-1};return m;}
 // Completed modern logs are reproducible from seed + recorded decisions. Keep live
 // prefixes intact; never mutate the in-memory match while writing a save.
-export function serializeSave(s){return JSON.stringify(s,function(key,value){return key==='events'&&['event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18',SIMULATION_MODEL].includes(this.simulationReplay?.model)?[]:value;});}
+export function serializeSave(s){return JSON.stringify(s,function(key,value){return key==='events'&&['event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19',SIMULATION_MODEL].includes(this.simulationReplay?.model)?[]:value;});}
 
 export function migrateSeasonFormat(s){return DB.season?.competitionFormat===2026?migrate2026SecondHalf(s):false;}

@@ -1,4 +1,4 @@
-import {MATCH_GOLD,combatHealth,structureGold} from './match-balance.js';
+import {MATCH_GOLD,combatHealth,structureGold,use2026Balance,plateGold} from './match-balance.js';
 import {nextBuilding,siegeBaseDamage,sideResourceEstimate,visionControl} from './rift-state.js';
 import {objectiveBountyAmount} from './objective-bounties.js';
 
@@ -31,11 +31,13 @@ export function estimateExchange(s,id,kind){
   const estimate=siegeBaseDamage(s,id,{lane,roles,uncontested:true});
   const hit=wave>=.25&&target.kind!=='nexus'?estimate.base*.9*(.65+wave*.35)*path:0;
   const towerChance=hit>0?clamp((1.2-target.hp/hit)/.4,0,1):0;
-  const towerReward=structureGold(target.kind,target.index,lane)
+  const towerReward=structureGold(target.kind,target.index,lane,use2026Balance(s))
    +objectiveBountyAmount(s,id,target.kind,target.index)
-   +(!s.firstTowerClaimed&&['tower','nexusTower'].includes(target.kind)?MATCH_GOLD.firstTower:0);
+   +(!s.firstTowerClaimed&&['tower','nexusTower'].includes(target.kind)?(use2026Balance(s)?300:MATCH_GOLD.firstTower):0);
   const farmGold=plan.laners.length&&plan.ready>=.2?Math.round(Math.min(350,plan.minions*20.5+plan.campChance*90)):0;
-  const expectedGold=Math.round(farmGold+towerChance*towerReward);
+  const expectedPlates=use2026Balance(s)&&hit>0
+   ?[.85,1,1.15].reduce((total,multiplier)=>total+plateGold(s,target,Math.max(0,target.hp-hit*multiplier)),0)/3:0;
+  const expectedGold=Math.round(farmGold+towerChance*towerReward+expectedPlates);
   return {lane,roles,resourceMaximum:350,farmGold,towerChance,towerReward,expectedGold,expectedLoss,netGold:expectedGold-expectedLoss,
    target:{kind:target.kind,index:target.index,hp:target.hp},damageScale:path};
  }).sort((a,b)=>b.expectedGold-a.expectedGold)[0];

@@ -79,6 +79,24 @@ add('Gnar', 'Taliyah', '대지의 파동 → 나르!', '탈리야가 바위밭�
 add('Poppy', 'Anivia', '결정화 → 용감한 돌진', '애니비아가 만든 얼음 벽으로 뽀삐가 적을 밀어 벽꿍 기절을 만듭니다.', 'pick', 1.04);
 add('Sejuani', 'Yone', '근접 공격 → 만년 서리', '요네가 근접 기본 공격으로 서리 중첩을 쌓아 세주아니가 더 빨리 대상을 얼릴 수 있습니다.', 'pick', .98);
 
+const throughV19=new Map(pairs);
+
+// The 2026 draft records verify each pair shared a team. The links describe
+// the skill interaction independently of its observed win record.
+add('Vi', 'Rumble', '정지 명령 → 이퀄라이저', '바이가 대상을 띄우고 발을 묶어 럼블이 화염을 맞히거나 오브젝트 입구를 막을 시간을 벌어 줍니다.', 'engage', 1.04);
+add('Orianna', 'Alistar Nautilus XinZhao LeeSin Skarner', '진입 → 구체 운반과 충격파', '전방에서 적을 묶는 아군에 구체를 붙입니다. 아군의 진입 지점에서 충격파를 이어 적이 흩어지기 전에 공격합니다.', 'engage', 1.04);
+add('JarvanIV', 'Gnar', '대격변 → 벽궁', '자르반의 지형이 나르 궁극기에 맞은 적이 부딪힐 벽이 됩니다. 메가 나르 타이밍에 맞춰 진입해야 합니다.', 'engage', 1.16);
+add('JarvanIV', 'Neeko', '대격변 → 만개', '자르반이 적의 퇴로를 가로막고 니코가 같은 지역에 만개를 맞혀 광역 제어를 잇습니다.', 'engage', 1.12);
+add('JarvanIV', 'Ziggs', '대격변 → 지옥 화염 폭탄', '이동기가 빠진 적을 자르반이 가두면 직스가 좁은 범위에 궁극기를 맞히기 쉽습니다.', 'engage', 1.04);
+add('Aurora', 'Vi Nocturne MonkeyKing', '돌진 → 세계의 경계', '돌진 챔피언이 후방을 먼저 압박하고 오로라가 궁극기 범위를 겹쳐 여러 적에게 피해를 줄 수 있습니다.', 'engage', 1.05);
+add('Skarner', 'Rumble', '꿰뚫기 → 이퀄라이저', '스카너가 끌고 온 적의 이동 경로에 럼블이 이퀄라이저를 깔아 장판에 노출되는 시간을 늘립니다.', 'engage', 1.12);
+add('Neeko', 'MonkeyKing', '회전격 → 만개', '오공이 여러 적을 띄우는 동안 니코가 궁극기 발동을 준비해 광역 제어를 이어갑니다.', 'engage', 1.12);
+add('Ahri', 'LeeSin', '매혹·용의 분노', '아리의 매혹이 리 신의 음파를 돕고, 리 신이 궁극기로 적을 밀어 아리의 후속 공격 각을 만들 수 있습니다.', 'pick', .98);
+add('Taliyah', 'LeeSin Ambessa', '이동 제어 → 바위 지대', '아군이 적의 위치를 바꾸거나 제압해 탈리야가 지각변동과 바위 지대를 이어갈 시간을 만듭니다.', 'pick', .95);
+add('Yunara', 'Lulu', '변덕쟁이·도와줘, 픽스! → 강화 기본 공격', '룰루의 공격 속도 증가와 픽스 지원 사격으로 유나라가 강화 기본 공격을 이어갑니다. 보호막과 급성장으로 적의 역진입도 끊을 수 있습니다.', 'protect', 1.16);
+add('Alistar', 'Yunara', '분쇄·박치기 → 원딜 보호', '알리스타가 적의 진입을 끊거나 전방을 띄워 유나라가 강화 기본 공격을 이어갈 시간을 벌어 줍니다.', 'protect', .86);
+add('Ashe', 'Zyra', '서리 화살 → 휘감는 뿌리', '애쉬의 둔화나 기절에 자이라가 휘감는 뿌리를 이어 봇 라인과 강 입구에서 이동을 제어합니다.', 'laneControl', .99);
+
 export const CHAMPION_SYNERGIES = [...pairs.values()];
 export const championSynergy = key => pairs.get(key);
 
@@ -163,9 +181,9 @@ function spikeBonus(synergy, minute, kind, pairRoles, participantCount) {
  return synergy.strength * profile.strength * ramp * fade;
 }
 
-export function activeChampionSynergies(members, minute, kind, { roles = null, absent = [], spikes = true, expanded = true } = {}) {
+export function activeChampionSynergies(members, minute, kind, { roles = null, absent = [], spikes = true, expanded = true, season2026 = true } = {}) {
  const active = (members ?? []).filter(([id, role]) => (!roles || roles.includes(role)) && !absent.includes(id));
- const catalogue = expanded ? pairs : originalPairs;
+ const catalogue = expanded ? (season2026 ? pairs : throughV19) : originalPairs;
  const matches = [];
  for (let i = 0; i < active.length; i++) {
   for (let j = i + 1; j < active.length; j++) {

@@ -10,7 +10,7 @@ import {minimapObjectives} from '../dist/minimap-objectives.js';
 const champions=[['Chogath','LeeSin','Annie','Jinx','Braum'],['Ornn','Vi','Ahri','Xayah','Rakan']];
 const roles=['TOP','JGL','MID','BOT','SUP'], teams=['B','R'];
 const roster=teams.flatMap((team,i)=>roles.map((role,j)=>({team,role,player:team+role,champion:champions[i][j]})));
-const input={blue:'B',red:'R',bluePower:80,redPower:80,objectiveEra:2026,patch:'16.20.1',roster};
+const input={model:'event-v19',blue:'B',red:'R',bluePower:80,redPower:80,objectiveEra:2026,patch:'16.20.1',roster};
 const make=()=>createMatchState(input,117);
 const player=(s,id)=>s.stats.find(x=>x.player===id);
 

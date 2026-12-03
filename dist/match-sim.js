@@ -16,11 +16,11 @@ import * as legacyV6 from './match-sim-v6.js';
 import {initializeRift,creditPlayer,creditTeam,farmPlayers,tickRift,gainVision,visionFightGap,visionControl,pushLane,attackStructures,pushNarration,riftSnapshot,superPressure,finishingPlan,closingPressurePlan,collectSideResources,nextBuilding,waveclear} from './rift-state.js';
 import * as legacyV5 from './match-sim-v5.js';
 import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buffCoverage,objectivePower,structurePressure,objectiveSnapshot,DRAKES} from './objective-effects.js';
-import {MATCH_GOLD,adjustedGoldLead,combatHealth,fightCasualties,gainCombatExperience,setCombatHealth} from './match-balance.js';
+import {MATCH_GOLD,adjustedGoldLead,combatHealth,fightCasualties,gainCombatExperience,setCombatHealth,use2026Balance} from './match-balance.js';
 import {canAttemptSteal,estimateExchange,evaluateObjective,objectiveLocation,objectiveParticipants,respawnStall,soulAtStake,stealChance} from './objective-play.js';
 export {goldInfluence,battleFactors,battleProbability,matchRandom};
-export const SIMULATION_MODEL='event-v19';
-const LANE_SIMULATION_MODELS=['event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18',SIMULATION_MODEL];
+export const SIMULATION_MODEL='event-v20';
+const LANE_SIMULATION_MODELS=['event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19',SIMULATION_MODEL];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const sigmoid=x=>1/(1+Math.exp(-x));
 const round=n=>Math.round(n*1000)/1000;
@@ -55,6 +55,8 @@ export function createMatchState(input,seed=0,external){
  const rng=()=>draw(s,external),delay=()=>.3+rng()*1.4+(1-(s.macros[0].objective+s.macros[1].objective)/2)*.8;
  s.timers={dragon:5+delay(),grubs:input.objectiveEra===2022?null:8+delay(),herald:null,baron:20+delay(),elder:null};s.nextMacro=2.4+rng()*1.3;
  if(version>=19&&input.objectiveEra===2026)s.timers.herald=15;
+ // Timers schedule a team's first setup, after the monster becomes available.
+ if(use2026Balance(s))s.timers.baron+=2.1+rng()*1.9;
  initializeObjectives(s,rng);initializeRift(s);initializeBounties(s);s.respawnAt={};initializeEconomy(s);
  if(version>=15){
   s.timers.dragon+=.65+rng()*.7;
@@ -62,7 +64,7 @@ export function createMatchState(input,seed=0,external){
   s.laneForm=Object.fromEntries(s.stats.map(p=>[p.player,(rng()-.5)*10]));
   if(version===15)for(const p of s.stats)p.damage=0;
  }
- const matchup=compositionMatchup(input.compositionBlue,input.compositionRed,0,'teamfight',{synergies:version>=12,synergySpikes:version>=13,expandedSynergies:version>=14});s.initialBlueProbability=battleProbability({powerGap:s.powerGap,championGap:s.championGap,compositionGap:matchup.gap});
+ const matchup=compositionMatchup(input.compositionBlue,input.compositionRed,0,'teamfight',{synergies:version>=12,synergySpikes:version>=13,expandedSynergies:version>=14,season2026:version>=20});s.initialBlueProbability=battleProbability({powerGap:s.powerGap,championGap:s.championGap,compositionGap:matchup.gap});
  record(s,{kind:'opening',title:'라인 배치'});return s;
 }
 function combatEstimate(s,minute,kind,roles=null,execution=0,participants=null){
@@ -73,7 +75,7 @@ function combatEstimate(s,minute,kind,roles=null,execution=0,participants=null){
   const readiness=id=>participants[id].reduce((sum,p)=>sum+.52+.48*combatHealth(s,p,minute),0);
   execution+=clamp((readiness(blue)-readiness(red))*5.3,-17,17);
  }
- const options={blueStats,redStats,roles,synergies:s.version>=12,synergySpikes:s.version>=13,expandedSynergies:s.version>=14};
+ const options={blueStats,redStats,roles,synergies:s.version>=12,synergySpikes:s.version>=13,expandedSynergies:s.version>=14,season2026:s.version>=20};
  if(options.synergies){
   const absent=players=>players.filter(p=>(s.respawnAt[p.player]??0)>minute||participants&&!participants[p.team].includes(p)).map(p=>p.champion);
   options.blueAbsent=absent(blueStats);options.redAbsent=absent(redStats);
@@ -182,7 +184,10 @@ function awardObjective(s,kind,owner,rng,dead=[]){
  else creditTeam(s,owner,gold,{kind:'objective',source:'objectives'});
  creditTeam(s,owner,bounty,{source:'objectiveBounty'});
  if(kind==='grubs')s.grubs[owner]++;
- if(kind==='dragon')takeDragon(s,owner,rng);
+ if(kind==='dragon'){
+  const dragon=takeDragon(s,owner,rng);
+  if(dragon.soul&&use2026Balance(s))s.timers.elder+=.75+rng()*1.8;
+ }
  if(kind==='herald')s.heralds[owner]++;
  if(kind==='baron'){s.barons[owner]++;grantTemporaryBuff(s,'baron',owner,dead);}
  if(kind==='elder'){s.elders[owner]++;grantTemporaryBuff(s,'elder',owner,dead);}
@@ -272,8 +277,8 @@ function resolveObjective(s,action,controlledTeam,rng){
   if(carry){const quest=botQuestReward(s,carry,{points:30});if(quest)creditPlayer(s,carry.player,quest,{source:'roleQuest'});}
  }
  if(p.kind==='grubs'||p.kind==='herald')s.timers[p.kind]=null;
- else if(p.kind==='dragon'&&!s.soul)s.timers.dragon=s.clock+5+.3+rng()*.7;
- else if(p.kind==='baron'||p.kind==='elder')s.timers[p.kind]=s.clock+6+.3+rng()*.7;
+ else if(p.kind==='dragon'&&!s.soul)s.timers.dragon=s.clock+5+.3+rng()*.7+(use2026Balance(s)?.35+rng()*1.05:0);
+ else if(p.kind==='baron'||p.kind==='elder')s.timers[p.kind]=s.clock+6+.3+rng()*.7+(use2026Balance(s)&&p.kind==='baron'?3.5+rng()*2.6:0);
  const objective={kind:p.kind,team:main,steal,startedBy:initiator,...(p.kind==='grubs'?{allocation:totals,count:totals[main]}:{}),...(p.kind==='dragon'?{soul:s.soul===main,dragonType:p.dragonType,soulType:s.soul===main?s.riftType:null}:{}),contested:fighters.length===2||!!raider};
  const detail=raider?`${name(s,raider)}이 정글러를 앞세워 스틸 ${steal?'성공':'시도'}`:p.kind==='grubs'?`${name(s,blue)} ${totals[blue]}마리 / ${name(s,red)} ${totals[red]}마리`:fighters.length===1?`${name(s,fighters[0])}이 무교전 확보`:rush?'오브젝트 마무리·강타 경합':'교전 후 정글러 생존·마무리 경합';
  const participants=c?.info.participants??(updated?s.stats.filter(q=>(fighters.includes(q.team)&&(!p.roles||p.roles.includes(q.role))||q.team===raider&&q.role==='JGL')
@@ -290,6 +295,9 @@ function resolveObjective(s,action,controlledTeam,rng){
   if(s.structures[enemy(s,id)].nexus===0){finishMatch(s,id,rng);break;}
  }
  if(!s.finished&&p.kind==='baron'&&buffCoverage(s,'baron',main)>0){farming(s,s.clock+.22,rng);resolveCampaign(s,main,rng,{dead:c?.dead??[],uncontested:!c||c.winner===main,baron:true});}
+ if(use2026Balance(s)&&p.kind==='baron'&&!s.finished&&buffCoverage(s,'baron',main)>=.4){
+  s.baronFollowup={team:main,minute:s.clock+.55,until:s.baronUntil[main]};
+ }
  if(updated&&!s.finished&&p.kind==='elder'&&buffCoverage(s,'elder',main)>0){
   farming(s,s.clock+.2,rng);
   resolveCampaign(s,main,rng,{dead:c?.dead??[],uncontested:c?.winner===main,bigWin:true});
@@ -324,7 +332,7 @@ function resolveCampaign(s,id,rng,{dead=[],uncontested=false,baron=false,bigWin=
   if(index)farming(s,s.clock+(lanes[index-1]!=='mid'&&lanes[index]!=='mid'?.4:.18),rng);
   const pushMinutes=bigWin?.5:baron?.35:.25;farming(s,s.clock+pushMinutes,rng);const currentDead=s.stats.filter(p=>(s.respawnAt[p.player]??0)>s.clock).map(p=>p.player),currentEnemyDead=s.stats.filter(p=>p.team===enemy(s,id)&&currentDead.includes(p.player)).length;
   if(index&&baron&&!buffCoverage(s,'baron',id)&&currentEnemyDead<2)break;const scales=lanes.length===1?[1]:[1,1,1];
-  const push=resolvePush(s,id,rng,{lane:lanes[index],dead:currentDead,uncontested:uncontested&&currentEnemyDead>=3,baron,damageScale:scales[index]*pushMinutes/.25,maxStructures:buildings,campaign:{reason:baron?'baron':bigWin?'teamfight':'siege',bigWin,index:index+1,lanes:lanes.length,alive,enemyDead,roles:lanes.length===3?(lanes[index]==='top'?['TOP']:lanes[index]==='bot'?['BOT']:['MID','JGL','SUP']):lanes.length===2?(index===0?['MID','BOT','SUP']:['TOP','JGL']):null,wave:s.wavePressure?.[id]?.[lanes[index]]??.6}});
+  const push=resolvePush(s,id,rng,{lane:lanes[index],dead:currentDead,uncontested:uncontested&&currentEnemyDead>=3,baron,damageScale:scales[index]*pushMinutes/.25*(use2026Balance(s)?(baron?1.45:bigWin?1.25:1):1),maxStructures:buildings,campaign:{reason:baron?'baron':bigWin?'teamfight':'siege',bigWin,index:index+1,lanes:lanes.length,alive,enemyDead,roles:lanes.length===3?(lanes[index]==='top'?['TOP']:lanes[index]==='bot'?['BOT']:['MID','JGL','SUP']):lanes.length===2?(index===0?['MID','BOT','SUP']:['TOP','JGL']):null,wave:s.wavePressure?.[id]?.[lanes[index]]??.6}});
   buildings-=push.structures.filter(x=>x.destroyed).length;
   if(!baron&&s.stats.filter(p=>p.team===enemy(s,id)&&(s.respawnAt[p.player]??0)>s.clock).length<2)break;
  }
@@ -404,7 +412,16 @@ export function advanceMatch(s,{controlledTeam=null,action=null,auto=false,maxEv
  for(let guard=0;guard<700&&!s.finished;guard++){
   const finish=finishingPlan(s);if(finish){s.pending=null;resolveClosing(s,finish,rng);if(s.events.length-startCount>=maxEvents)return s;continue;}
   const pressure=closingPressurePlan(s);if(pressure){resolveClosing(s,pressure,rng,{pressure:true});if(s.events.length-startCount>=maxEvents)return s;continue;}
-  const next=nextObjective(s);
+  const next=nextObjective(s),followup=s.baronFollowup;
+  if(followup&&followup.minute<=Math.min(s.nextMacro,next?.[1]??Infinity)){
+   s.baronFollowup=null;
+   if(s.clock<followup.until&&buffCoverage(s,'baron',followup.team)>=.4){
+    farming(s,Math.max(s.clock+.08,followup.minute),rng);
+    resolveCampaign(s,followup.team,rng,{baron:true});
+    if(s.finished||s.events.length-startCount>=maxEvents)return s;
+    continue;
+   }
+  }
   if(next&&next[1]<=s.nextMacro){
    const dragons=s.dragons[s.teams[0]]+s.dragons[s.teams[1]];
    const closeGold=Math.abs(s.gold[s.teams[0]]-s.gold[s.teams[1]])<4500;
