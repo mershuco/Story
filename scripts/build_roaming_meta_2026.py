@@ -67,8 +67,9 @@ def build(source,chain,chain_teams):
          bans=sorted(ban_ids) if len(ban_ids)==10 else None,lineups=lineups,teams=[r['teamname'] for side in ('Blue','Red') for r in t if r['side']==side],source='oracle')
   lookup[(gid,row['date'])]=g;games.append(g)
  with gzip.open(chain,'rt',encoding='utf-8-sig') as handle:
-  grouped=C.defaultdict(list)
+  grouped=C.defaultdict(list); world_teams=C.defaultdict(dict)
   for r in csv.DictReader(handle):
+   if r['league']=='WLDs':world_teams[r['game_id'],r['date']][r['side']]=r['team_name']
    if r['year']=='2026' and r['league'] in (ROAM_REGIONS|SPECIAL)-{'WLDs'} and r['position'] in ROLES:
     grouped[r['game_id'],r['date']].append(r)
  with gzip.open(chain_teams,'rt',encoding='utf-8-sig') as handle:
@@ -102,7 +103,9 @@ def build(source,chain,chain_teams):
  for world in base['records']:
   if world['event']!='WORLDS' or world['bans'] is not None:continue
   scope_key,stage,region=scope({'league':'WLDs','date':world['date'],'playoffs':'0'})
-  games.append({**world,'event':scope_key,'stage':stage,'region':region,'teams':None,'source':'chain'})
+  names_for_game=world_teams[world['id'],world['date']]
+  games.append({**world,'event':scope_key,'stage':stage,'region':region,
+   'teams':[names_for_game.get(side) for side in ('Blue','Red')],'source':'chain'})
  enc=json.loads((ROOT/'research/2026/enc26-asia-sample.json').read_text())
  games.extend({**g,'source':'rft'} for g in enc['records'])
  rows=C.defaultdict(list); examples=[]; extra=[]
