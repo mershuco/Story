@@ -21,7 +21,7 @@ export function buildRoamingInput(t,patch,meta,picks,teamIds,adaptations){
  const context=sample?clamp((supportRate-.35)*.45,-.13,.24):0;
  return {minor:stage.minor,patch:stage,context,estimated:true,verifiedSamples:sample,adaptations,
   rules:stage.minor>=16?t.mechanics.from16:t.mechanics.before16,quest:t.mechanics.supportQuest,
-  soloXpRatio:t.mechanics.soloXpRatio,camille:t.mechanics.camilleShield,
+  soloXpRatio:t.mechanics.soloXpRatio,counterBuild:t.mechanics.counterBuild,camille:t.mechanics.camilleShield,
   teams:Object.fromEntries(teamIds.map(id=>{
    const side=picks.filter(p=>p.team===id),support=side.find(p=>p.role==='SUP').champion,carry=side.find(p=>p.role==='BOT').champion;
    return [id,{support:supportProfile(t,support),carry:carryProfile(t,carry),ranged:t.mechanics.rangedSupports.includes(support),mr:t.mechanics.marksmanMr[carry]??null}];
@@ -139,4 +139,29 @@ export function objectiveTempo(s,location,dead){
   return (kit.dps-.67)*(.75+.25*Math.min(1,bot.level/12));
  };
  return speed(s.teams[0])-speed(s.teams[1]);
+}
+
+// Estimated gold allocation to defensive items when the other team concentrates
+// its damage in magic. Offense is traded away when they make that investment.
+export function adaptiveResistanceEdge(s,participants,minute){
+ if(!roamingEnabled(s))return 0;
+ const settings=s.input.roaming,rules=settings.counterBuild;
+ if(!rules||!participants||minute<rules.minimumMinute)return 0;
+ const damage=[s.input.compositionBlue?.magicShare??.45,s.input.compositionRed?.magicShare??.45];
+ const defense=id=>{
+  const outgoing=damage[s.teams.indexOf(id)],incoming=damage[1-s.teams.indexOf(id)];
+  if(incoming<rules.minimumMagicShare)return 0;
+  const readiness=.66+(settings.adaptations[id]??.55)*.33;
+  let value=0;
+  for(const p of participants[id]){
+   const front=['TOP','JGL','SUP'].includes(p.role);
+   const threshold=front?rules.frontlineGold:rules.backlineGold;
+   if(p.gold<threshold)continue;
+   const mr=front?rules.frontlineMr:rules.backlineMr;
+   const protection=incoming*mr/(140+mr)-rules.opportunityCost*(front?.65:1.25);
+   value+=Math.max(0,protection)*readiness*(front?1.25:1+.15*outgoing);
+  }
+  return Math.min(.85,value*1.15);
+ };
+ return defense(s.teams[0])-defense(s.teams[1]);
 }

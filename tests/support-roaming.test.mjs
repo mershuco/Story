@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as E from '../dist/engine.js';
-import {buildRoamingInput,roamingParticipants,offLaneMultiplier,supportQuestValues,roamingDecision,camilleRoamFactor} from '../dist/support-roaming.js';
+import {buildRoamingInput,adaptiveResistanceEdge,roamingParticipants,offLaneMultiplier,supportQuestValues,roamingDecision,camilleRoamFactor} from '../dist/support-roaming.js';
 import {createMatchState,replayMatch,SIMULATION_MODEL} from '../dist/match-sim.js';
 import {farmPlayers} from '../dist/rift-state.js';
 import {buildTimeline} from '../dist/timeline.js';
@@ -50,6 +50,17 @@ test('26.16 restrictions are level-, role-, attack range- and patch-aware',()=>{
  assert.deepEqual(supportQuestValues(after,p),{minion:21,hit:21,completed:false});
 });
 
+test('magic-heavy lineups invite a conditional defensive item response',()=>{
+ const s=createMatchState(era(16),9);
+ s.input.compositionBlue={magicShare:.4};s.input.compositionRed={magicShare:.75};
+ const groups=Object.fromEntries(teams.map(t=>[t,s.stats.filter(p=>p.team===t)]));
+ assert.equal(adaptiveResistanceEdge(s,groups,20),0);
+ for(const p of s.stats)p.gold=9400;
+ assert(adaptiveResistanceEdge(s,groups,20)>0);
+ assert.equal(adaptiveResistanceEdge(s,groups,12),0);
+ s.input.compositionRed.magicShare=.49;
+ assert.equal(adaptiveResistanceEdge(s,groups,20),0);
+});
 test('leaving lane gives solo carry XP while reducing support gold and presence',()=>{
  const present=createMatchState(era(16),8),away=structuredClone(present);
  for(const s of [present,away])s.clock=6;

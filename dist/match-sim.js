@@ -1,4 +1,4 @@
-import {roamingEnabled,roamingDecision,activeRoam,roamingParticipants,roamSnapshot,marksmanResistanceEdge,objectiveTempo} from './support-roaming.js';
+import {roamingEnabled,roamingDecision,activeRoam,roamingParticipants,roamSnapshot,marksmanResistanceEdge,objectiveTempo,adaptiveResistanceEdge} from './support-roaming.js';
 import {teamfightCounterEdge} from './teamfight-counters.js';
 import {deathTimerSeconds} from './death-timer.js';
 import * as legacyV10 from './match-sim-v10.js';
@@ -99,7 +99,7 @@ function combatEstimate(s,minute,kind,roles=null,execution=0,participants=null){
  const visionGap=visionFightGap(s,['dragon','elder'].includes(kind)?'dragon':['baron','grubs'].includes(kind)||s.version>=19&&kind==='herald'?'baron':s.battleLocation??'mid');
  const counter=s.version>=21?teamfightCounterEdge(participants[blue],participants[red],{minute,kind,
   health:p=>combatHealth(s,p,minute)}):0;
- const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap+counter+marksmanResistanceEdge(s)*10,scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
+ const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap+counter+marksmanResistanceEdge(s)*10+adaptiveResistanceEdge(s,participants,minute),scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
  return {probability:factors.probability,matchup,factors,effects,visionGap};
 }
 export function objectivePreview(s){

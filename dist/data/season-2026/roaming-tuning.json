@@ -1668,7 +1668,16 @@
    "Lissandra",
    "Nidalee"
   ],
-  "soloXpRatio": 1.5384615384615383
+  "soloXpRatio": 1.5384615384615383,
+  "counterBuild": {
+   "minimumMagicShare": 0.64,
+   "minimumMinute": 13,
+   "frontlineGold": 4300,
+   "backlineGold": 9200,
+   "frontlineMr": 40,
+   "backlineMr": 25,
+   "opportunityCost": 0.075
+  }
  },
  "strategy": {
   "compositionSynergy": "safe clear + low-resource roaming support + allied jungle tempo",
