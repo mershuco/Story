@@ -1,3 +1,4 @@
+import {teamfightCounterEdge} from './teamfight-counters.js';
 import {deathTimerSeconds} from './death-timer.js';
 import * as legacyV10 from './match-sim-v10.js';
 import {initializeEconomy,killReward,settleDeathBounty,markBusy,botQuestReward} from './match-economy.js';
@@ -19,8 +20,8 @@ import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buff
 import {MATCH_GOLD,adjustedGoldLead,combatHealth,fightCasualties,gainCombatExperience,setCombatHealth,use2026Balance} from './match-balance.js';
 import {canAttemptSteal,estimateExchange,evaluateObjective,objectiveLocation,objectiveParticipants,respawnStall,soulAtStake,stealChance} from './objective-play.js';
 export {goldInfluence,battleFactors,battleProbability,matchRandom};
-export const SIMULATION_MODEL='event-v20';
-const LANE_SIMULATION_MODELS=['event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19',SIMULATION_MODEL];
+export const SIMULATION_MODEL='event-v21';
+const LANE_SIMULATION_MODELS=['event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20',SIMULATION_MODEL];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const sigmoid=x=>1/(1+Math.exp(-x));
 const round=n=>Math.round(n*1000)/1000;
@@ -88,7 +89,9 @@ function combatEstimate(s,minute,kind,roles=null,execution=0,participants=null){
  const effects=[objectivePower(s,blue,minute,kind,roles),objectivePower(s,red,minute,kind,roles)],buffGap=effects[0].total-effects[1].total;
  const scaleGap=comp(s,blue)&&comp(s,red)?0:((s.input.scaleBlue??0)-(s.input.scaleRed??0))*.9;
  const visionGap=visionFightGap(s,['dragon','elder'].includes(kind)?'dragon':['baron','grubs'].includes(kind)||s.version>=19&&kind==='herald'?'baron':s.battleLocation??'mid');
- const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap,scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
+ const counter=s.version>=21?teamfightCounterEdge(participants[blue],participants[red],{minute,kind,
+  health:p=>combatHealth(s,p,minute)}):0;
+ const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap+counter,scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
  return {probability:factors.probability,matchup,factors,effects,visionGap};
 }
 export function objectivePreview(s){

@@ -229,8 +229,9 @@
 .meta-choice:has(.draft-inline-lock) .meta-champion{padding-bottom:25px}
 .meta-advice{color:#b9d7a7!important}
 
+.portrait-power-plays{display:none}
 @media (max-width: 680px) and (orientation: portrait) {
- .spectator-screen .rift-side .power-play-strip {
+ .spectator-screen .rift-side .portrait-power-plays {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -238,7 +239,7 @@
   height: auto;
   min-height: 0;
  }
- .spectator-screen .rift-side .power-play-strip:not(:has(.power-play-card:not([hidden]))),
+ .spectator-screen .rift-side .portrait-power-plays:not(:has(.power-play-card:not([hidden]))),
  .spectator-screen .rift-side .power-play-team:not(:has(.power-play-card:not([hidden]))) {
   display: none;
  }
@@ -289,3 +290,39 @@
 .synergy-pagination { justify-content: center; }
 .draft-synergy-panel .meta-controls label { display: flex; align-items: center; gap: 5px; font-size: 12px; }
 .draft-synergy-panel select { max-width: 148px; min-height: 31px; padding: 3px 6px; }
+
+/* Neutral slots stay put during the scene; alerts never overlap the map. */
+.spectator-screen .power-play-strip{
+ grid-template-columns:minmax(0,1fr) minmax(0,clamp(205px,36vw,425px)) minmax(0,1fr);
+ align-items:center;
+}
+.power-play-strip>.power-play-team.blue{grid-column:1;grid-row:1}
+.power-play-strip>.power-play-team.red{grid-column:3;grid-row:1}
+.combat-announcer{grid-column:2;grid-row:1;min-width:0;display:grid;place-items:center;height:42px}
+.combat-announcement{
+ --team-color:#8bcbff;
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ min-width:0;max-width:100%;padding:3px 10px;
+ border-inline:2px solid var(--team-color);border-block:1px solid #aa90606b;border-radius:4px;
+ background:linear-gradient(90deg,#172939,#151a23 48%,#172939);
+ box-shadow:0 2px 5px #0008;color:#f7eccb;
+ animation:combat-announcement-enter 140ms ease-out;
+}
+.combat-announcement.red{--team-color:#f994a7;background:linear-gradient(90deg,#3a222e,#181a21 48%,#3a222e)}
+.announcement-portrait,.combat-announcement .objective-icon{
+ flex:0 0 auto;width:28px;height:28px;object-fit:contain;
+}
+.announcement-portrait{border:1px solid #c4a46f;border-radius:50%}
+.announcement-text{min-width:0;text-align:center;line-height:1.2}
+.announcement-text strong,.announcement-text small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.announcement-text strong{font-size:clamp(11px,1.4vw,15px)}
+.announcement-text small{font-size:10px;color:#bbc8d6;margin-top:2px}
+.combat-announcement[data-announcement-kind="multi"] strong,
+.combat-announcement[data-announcement-kind="steal"] strong{color:#ffe4a1}
+@keyframes combat-announcement-enter{from{opacity:.25;translate:0 -4px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion: reduce){.combat-announcement{animation:none}}
+@media (max-width:680px) and (orientation:portrait){
+ .spectator-screen .power-play-strip{grid-template-columns:minmax(0,1fr)}
+ .power-play-strip>.power-play-team{display:none}
+ .combat-announcer{grid-column:1}
+}

@@ -53,6 +53,6 @@ test('new skill interactions benefit the active midgame lineup and preserve v19 
  const old=replayMatch({...input,model:'event-v19'});
  assert.equal(createHash('sha256').update(JSON.stringify(old)).digest('hex'),'e4911603f9f37948cf2dea9bef420f5756bfc9c9273f8d5f2acb9684c54ec03f');
  const latest=replayMatch({...input,model:SIMULATION_MODEL});
- assert.equal(latest.model,'event-v20');
+ assert.equal(latest.model,'event-v21');
  assert.equal(latest.events.at(-1).kind,'nexus');
 });

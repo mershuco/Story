@@ -27,8 +27,9 @@ function fitViewer(){
  const portrait=mobile&&matchMedia('(orientation: portrait)').matches;
  const powerPlays=screen.querySelector('.power-play-strip');
  const sidebar=board.querySelector('.rift-side');
- if(portrait&&powerPlays.parentElement!==sidebar)sidebar.append(powerPlays);
- if(!portrait&&powerPlays.parentElement!==screen)board.before(powerPlays);
+ const portraitBuffs=sidebar.querySelector('.portrait-power-plays');
+ const buffHost=portrait?portraitBuffs:powerPlays;
+ for(const team of screen.querySelectorAll('.power-play-team'))if(team.parentElement!==buffHost)buffHost.append(team);
  const fixed=[...screen.children].filter(el=>el!==board).reduce((n,el)=>n+el.getBoundingClientRect().height,0);
  const gap=parseFloat(getComputedStyle(screen).gap)||0,gaps=([...screen.children].filter(el=>getComputedStyle(el).display!=='none').length-1)*gap;
  const side=mobile?0:screen.querySelector('.spectator-team').getBoundingClientRect().width;
