@@ -1,9 +1,9 @@
 // Accounted income and an earnings-based approximation of the 2026 bounty rules.
-import {MATCH_GOLD} from './match-balance.js?v=065c21a053a8';
+import {MATCH_GOLD} from './match-balance.js?v=c6186330c6b9';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const INCOME_LABELS={starting:'시작 골드',passive:'자동 수입',lane:'라인 CS',jungle:'정글 CS',kills:'처치',assists:'어시스트',firstBlood:'첫 킬',shutdown:'챔피언 현상금',structures:'구조물 파괴',firstTower:'첫 포탑',objectives:'오브젝트',objectiveBounty:'오브젝트 현상금',sideLane:'추가 라인 자원',sideJungle:'추가 정글 자원',previous:'이전 규칙 수입',other:'기타'};
+export const INCOME_LABELS={starting:'시작 골드',passive:'자동 수입',lane:'라인 CS',plates:'포탑 방패',supportItem:'서포터 아이템',jungle:'정글 CS',kills:'처치',assists:'어시스트',firstBlood:'첫 킬',shutdown:'챔피언 현상금',structures:'구조물 파괴',firstTower:'첫 포탑',objectives:'오브젝트',objectiveBounty:'오브젝트 현상금',sideLane:'추가 라인 자원',sideJungle:'추가 정글 자원',previous:'이전 규칙 수입',other:'기타'};
 export function initializeEconomy(s,{migrated=false}={}){
- s.economy=Object.fromEntries(s.teams.map(id=>[id,Object.fromEntries(Object.keys(INCOME_LABELS).map(k=>[k,k===(migrated?'previous':'starting')?s.gold[id]:0]))]));
+ s.economy=Object.fromEntries(s.teams.map(id=>[id,Object.fromEntries(Object.keys(INCOME_LABELS).filter(k=>s.version>=20||!['plates','supportItem'].includes(k)).map(k=>[k,k===(migrated?'previous':'starting')?s.gold[id]:0]))]));
  s.bountyAccounts=Object.fromEntries(s.stats.map(p=>[p.player,{positive:0,negative:0,...(s.version>=19?{streak:0}:{})}]));
  s.incomeRemainders={};s.sideCollections={};s.busyAt={};s.busyUntil={};s.deathAt={};
  s.firstBloodClaimed=s.score[s.teams[0]]+s.score[s.teams[1]]>0;

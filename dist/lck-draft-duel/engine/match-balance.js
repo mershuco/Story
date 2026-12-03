@@ -1,6 +1,6 @@
 // Match tuning for event-v19. Both game modes use the same economy and combat rules.
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-const LEVEL_XP=[0,280,660,1140,1720,2400,3180,4060,5040,6120,7300,8580,9960,11440,13020,14700,16480,18360];
+const LEVEL_XP=[0,280,660,1140,1720,2400,3180,4060,5040,6120,7300,8580,9960,11440,13020,14700,16480,18360,20340,22420];
 const XP_PER_MINUTE={TOP:[552,550],JGL:[496,555],MID:[565,555],BOT:[397,536],SUP:[343,402]};
 
 export const MATCH_GOLD={
@@ -16,23 +16,35 @@ export function adjustedGoldLead(s,minute=s.clock){
  const carryLead=Math.abs(carry)>=4000?Math.sign(carry)*Math.min(5500,2600+(Math.abs(carry)-4000)*.55):0;
  return Math.sign(lead)*Math.max(0,Math.abs(lead)-6000)+carryLead;
 }
-export function structureGold(kind,index,lane){
+export function use2026Balance(s){return s.version>=20&&s.input.objectiveEra===2026;}
+export function plateGold(s,target,hpAfter){
+ if(!use2026Balance(s)||target.kind!=='tower')return 0;
+ const {hp,max,index}=target;
+ const plates=[.1,.25,.45,.7,1].filter(limit=>(max-hp)/max<limit&&(max-hpAfter)/max>=limit).length;
+ return plates*(index===0?120-10*clamp(Math.floor(s.clock)-10,0,4):120);
+}
+export function structureGold(kind,index,lane,seasonPlates=false){
+ if(seasonPlates&&kind==='tower')return 125;
  if(kind==='tower')return index===0?375:index===1?(lane==='mid'?425:525):375;
  if(kind==='nexusTower')return 250;
  return kind==='inhibitor'?50:0;
 }
-function levelAt(xp){return LEVEL_XP.findLastIndex(required=>xp>=required)+1;}
-export function gainFarmExperience(p,from,to,available,cs){
- const [early,late]=XP_PER_MINUTE[p.role];
+function levelAt(p){return Math.min(p.topQuestComplete?20:18,LEVEL_XP.findLastIndex(required=>p.matchXP>=required)+1);}
+export function gainFarmExperience(p,from,to,available,cs,quests=false){
+ const curve=quests?{SUP:[302,355]}[p.role]:null;
+ const [early,late]=curve??XP_PER_MINUTE[p.role];
  const laneShare=clamp((15-from)/Math.max(.001,to-from),0,1);
  // Experience comes primarily from being present for waves or camps.
  const pace=clamp(cs/Math.max(.25,available)/(p.role==='JGL'?7:p.role==='SUP'?1.1:9),0,1.15);
- p.matchXP=(p.matchXP??0)+available*(early*laneShare+late*(1-laneShare))*(.94+.08*pace);
- p.level=levelAt(p.matchXP);
+ const topQuest=quests&&p.role==='TOP',completion=topQuest&&!p.topQuestComplete&&to>=14;
+ const bonusShare=p.topQuestComplete?1:completion?clamp((to-14)/Math.max(.001,to-from),0,1):0;
+ p.matchXP=(p.matchXP??0)+available*(early*laneShare+late*(1-laneShare))*(.94+.08*pace)*(1+.125*bonusShare)+(completion?600:0);
+ if(completion)p.topQuestComplete=true;
+ p.level=levelAt(p);
 }
 export function gainCombatExperience(killer,assistants,victimLevel){
  const total=65+victimLevel*13;
- const grant=(player,amount)=>{player.matchXP=(player.matchXP??0)+amount;player.level=levelAt(player.matchXP);};
+ const grant=(player,amount)=>{player.matchXP=(player.matchXP??0)+amount;player.level=levelAt(player);};
  grant(killer,assistants.length?total*.7:total);
  for(const assistant of assistants)grant(assistant,total*.55/assistants.length);
 }

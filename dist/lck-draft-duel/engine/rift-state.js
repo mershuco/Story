@@ -1,11 +1,11 @@
-import {accountIncome,fractionalIncome,availableFarmMinutes,botQuestReward,killReward} from './match-economy.js?v=065c21a053a8';
-import {laningFarmRate,damageRate} from './laning.js?v=065c21a053a8';
-import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=065c21a053a8';
+import {accountIncome,fractionalIncome,availableFarmMinutes,botQuestReward,killReward} from './match-economy.js?v=c6186330c6b9';
+import {laningFarmRate,damageRate} from './laning.js?v=c6186330c6b9';
+import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=c6186330c6b9';
 // Persistent structures, player economy and vision. Numerical coefficients are
 // game estimates; damage is resolved per scene, not with LoL's server combat.
-import {phaseStrength} from './champion-combat.js?v=065c21a053a8';
-import {buffCoverage,structurePressure} from './objective-effects.js?v=065c21a053a8';
-import {adjustedGoldLead,combatHealth,gainFarmExperience,MATCH_GOLD,structureGold} from './match-balance.js?v=065c21a053a8';
+import {phaseStrength} from './champion-combat.js?v=c6186330c6b9';
+import {buffCoverage,structurePressure} from './objective-effects.js?v=c6186330c6b9';
+import {adjustedGoldLead,combatHealth,gainFarmExperience,MATCH_GOLD,structureGold,use2026Balance,plateGold} from './match-balance.js?v=c6186330c6b9';
 export const LANES=['top','mid','bot'];
 export const ZONES=['blueTop','blueBot','redTop','redBot','riverTop','riverBot'];
 export const TOWER_HP=[2700,3200,3600];
@@ -32,14 +32,19 @@ export function farmPlayers(s,delta,{rng=()=>.5}={}){
  for(const p of s.stats){
   const passiveMinutes=Math.max(0,s.clock-Math.max(from,s.version>=19?65/60:1+50/60));creditPlayer(s,p.player,fractionalIncome(s,p.player,'passive',passiveMinutes*MATCH_GOLD.passivePerMinute),{source:'passive'});
   const available=availableFarmMinutes(s,p,from,s.clock),skill=clamp((p.team===s.teams[0]?s.powerGap:-s.powerGap)*.002,-.06,.06),rate=p.role==='SUP'?.8:p.role==='JGL'?5.8:7.6;
-  const cs=available*tempo*(s.version>=15?laningFarmRate(s,p,from):rate*(1+skill)),source=p.role==='JGL'?'jungle':'lane',unit=s.version>=19?(p.role==='JGL'?22:20.5):p.role==='JGL'?(s.version>=15?23:27):21;
+  const cs=available*tempo*(s.version>=15?laningFarmRate(s,p,from):rate*(1+skill)),source=p.role==='JGL'?'jungle':'lane',unit=s.version>=19?(p.role==='JGL'?(use2026Balance(s)?23.8:22):(use2026Balance(s)?21.5:20.5)):p.role==='JGL'?(s.version>=15?23:27):21;
   p.cs+=cs;creditPlayer(s,p.player,fractionalIncome(s,p.player,source,cs*unit),{source});
   if(s.version>=15){
    const quest=botQuestReward(s,p,{laneMinutes:available,awayMinutes:Math.max(0,s.clock-Math.max(from,1+5/60)-available),minions:cs});
    if(quest)creditPlayer(s,p.player,quest,{source:'roleQuest'});
    if(s.version===15)p.damage+=available*damageRate(s,p)*(p.role==='JGL'?.46:.64);
   }
-  if(s.version>=19)gainFarmExperience(p,from,s.clock,available,cs);
+  if(use2026Balance(s)&&p.role==='SUP'){
+   const questTime=Math.max(0,Math.min(s.clock,14)-Math.max(from,1.8)),upgradeTime=Math.max(0,s.clock-Math.max(from,14));
+   const supportGold=fractionalIncome(s,p.player,'supportItem',questTime*68+upgradeTime*54);
+   creditPlayer(s,p.player,supportGold,{source:'supportItem'});
+  }
+  if(s.version>=19)gainFarmExperience(p,from,s.clock,available,cs,use2026Balance(s));
   else p.level=clamp(1+Math.floor(s.clock*.25+p.cs/40+(p.k+p.a*.25)*.12),1,18);
  }
 }
@@ -114,9 +119,13 @@ function closingCandidate(s,id,lane,atLane=null){
  const defender=other(s,id),base=s.structures[defender],l=base.lanes[lane],estimate=siegeBaseDamage(s,id,{lane});if(!estimate.survivors)return null;
  const waves=s.wavePressure?.[id]?.[lane]??1,arrival=waves<.25?6+(.25-waves)*35:0,advance=atLane===lane?0:l.towers[0]>0?12:l.towers[1]>0?8:l.towers[2]>0?4:0;
  const remaining=l.towers.reduce((n,h)=>n+h,0)+l.inhibitor+base.nexusTowers.reduce((n,h)=>n+h,0)+base.nexus;
- const lateScale=1+clamp((s.clock-25)/20,0,.75),damagePerSecond=estimate.base*lateScale*.8*(.65+Math.max(.6,waves)*.35)/15;
+ const refreshed=use2026Balance(s);
+ const lateScale=1+clamp((s.clock-(refreshed?22:25))/(refreshed?14:20),0,refreshed?1.35:.75),damagePerSecond=estimate.base*lateScale*.8*(.65+Math.max(.6,waves)*.35)/15;
  const respawns=s.stats.filter(p=>p.team===defender&&(s.respawnAt?.[p.player]??0)>s.clock).map(p=>(s.respawnAt[p.player]-s.clock)*60).sort((a,b)=>a-b),dead=respawns.length;
- const window=dead>=3?respawns[dead-3]-2:dead===2?Math.min(20,respawns[0]-2):12;
+ const exposed=l.inhibitor===0&&l.towers.every(hp=>hp===0);
+ const window=refreshed&&dead>=2&&estimate.survivors>=3
+  ?(dead>=3?respawns[dead-3]:respawns[0])-(exposed?2:6)
+  :dead>=3?respawns[dead-3]-2:dead===2?Math.min(20,respawns[0]-2):12;
  const travel=arrival+advance,seconds=travel+remaining/Math.max(1,damagePerSecond)+3;
  return {team:id,lane,remaining,damage:estimate.base,damagePerSecond,lateScale,dead,survivors:estimate.survivors,travel,seconds,window,score:damagePerSecond/Math.max(1,remaining)+dead*.1};
 }
@@ -124,26 +133,38 @@ export function finishingPlan(s,{team=null,atLane=null}={}){
  return s.teams.filter(id=>!team||id===team).flatMap(id=>LANES.map(lane=>closingCandidate(s,id,lane,atLane))).filter(p=>p&&p.seconds<=p.window).sort((a,b)=>b.score-a.score)[0]??null;
 }
 export function closingPressurePlan(s){
- if(s.clock<30)return null;
+ if(s.clock<(use2026Balance(s)?25:30))return null;
  return s.teams.flatMap(id=>{
   if(s.clock-(s.lastClosingAttempt?.[id]??-100)<1)return [];
   const lead=adjustedGoldLead(s)*(id===s.teams[0]?1:-1),elder=buffCoverage(s,'elder',id)>0;
-  return LANES.map(lane=>closingCandidate(s,id,lane)).filter(p=>p&&p.survivors>=3&&lead>=6000&&(p.dead>=2||elder||laneAccess(s,id,p.lane)>=2&&lead>=9000));
+  const baron=buffCoverage(s,'baron',id);
+  return LANES.map(lane=>closingCandidate(s,id,lane)).filter(p=>{
+   if(!p||p.survivors<3)return false;
+   const access=laneAccess(s,id,p.lane);
+   if(use2026Balance(s))return access>=2&&(elder||p.dead>=2||baron>=.4&&lead>=1000||access===3&&s.clock>=32&&lead>=2200);
+   return lead>=6000&&(p.dead>=2||elder||access>=2&&lead>=9000);
+  });
  }).sort((a,b)=>b.score-a.score)[0]??null;
 }
 export function attackStructures(s,id,{lane='mid',rng,dead=[],uncontested=false,trade=false,forceDamage=null,damageScale=1,maxStructures=7,roles=null,consumeWave=true}={}){
  const defender=other(s,id),{baron,supers,clear,base}=siegeBaseDamage(s,id,{lane,dead,uncontested,roles});
  let damage=forceDamage??base*(.8+rng()*.4)*damageScale*(.65+(s.wavePressure?.[id]?.[lane]??1)*.35);
+ if(use2026Balance(s)&&forceDamage===null&&!trade){
+  const defenders=s.stats.filter(p=>p.team===defender&&(s.respawnAt?.[p.player]??0)>s.clock).length;
+  if(s.clock>=22&&(baron||defenders>0))damage*=1+Math.min(.52,(s.clock-22)*.019)+defenders*.07;
+ }
  if(trade)damage*=.9;if(forceDamage===null&&(s.wavePressure?.[id]?.[lane]??1)<.25)damage=0;damage=Math.max(0,Math.round(damage));const result={team:id,defender,lane,baron:baron>0,superMinions:supers,clear:Math.round(clear*100),damage:0,structures:[],gold:0,bounty:0,vision:[],blocked:false};
  for(let count=0;count<(trade?1:maxStructures)&&damage>0;count++){
   const b=nextBuilding(s,id,lane);if(b.hp<=0)break;const dealt=Math.min(b.hp,damage);damage-=dealt;result.damage+=dealt;const hp=Math.max(0,b.hp-dealt),base=s.structures[defender],l=base.lanes[lane];
+  const plates=plateGold(s,b,hp);
+  if(plates){creditTeam(s,id,plates,{roles,source:'plates'});result.gold+=plates;}
   if(b.kind==='tower')l.towers[b.index]=hp;else if(b.kind==='inhibitor'){l.inhibitor=hp;if(!hp)l.inhibitorUntil=s.clock+5;}else if(b.kind==='nexusTower')base.nexusTowers[b.index]=hp;else base.nexus=hp;
   const change={...b,hpBefore:b.hp,hpAfter:hp,destroyed:hp===0};result.structures.push(change);
   if(!hp&&s.version>=15&&b.kind==='tower'){
    const carry=s.stats.find(p=>p.team===id&&p.role==='BOT'&&(!roles||roles.includes(p.role))&&(s.respawnAt[p.player]??0)<=s.clock);
    if(carry){const quest=botQuestReward(s,carry,{points:lane==='bot'?50:25});if(quest)creditPlayer(s,carry.player,quest,{source:'roleQuest'});}
   }
-  if(!hp){const bonus=claimObjectiveBounty(s,id,b.kind,b.index);const reward=s.version>=19?structureGold(b.kind,b.index,lane):BUILDING_GOLD[b.kind];if(reward>0){creditTeam(s,id,reward,{roles,source:'structures'});result.gold+=reward;change.gold=reward;}if(!s.firstTowerClaimed&&['tower','nexusTower'].includes(b.kind)){const first=s.version>=19?MATCH_GOLD.firstTower:300;s.firstTowerClaimed=true;creditTeam(s,id,first,{roles,source:'firstTower'});result.gold+=first;change.firstTower=first;}if(bonus){creditTeam(s,id,bonus,{source:'objectiveBounty'});result.bounty+=bonus;change.bounty=bonus;}result.vision.push(...gainVision(s,id,lane,b.kind==='tower'?22:14));if(b.kind==='nexus')break;}
+  if(!hp){const bonus=claimObjectiveBounty(s,id,b.kind,b.index);const reward=s.version>=19?structureGold(b.kind,b.index,lane,use2026Balance(s)):BUILDING_GOLD[b.kind];if(reward>0){creditTeam(s,id,reward,{roles,source:'structures'});result.gold+=reward;change.gold=reward;}if(!s.firstTowerClaimed&&['tower','nexusTower'].includes(b.kind)){const first=s.version>=19&&!use2026Balance(s)?MATCH_GOLD.firstTower:300;s.firstTowerClaimed=true;creditTeam(s,id,first,{roles,source:'firstTower'});result.gold+=first;change.firstTower=first;}if(bonus){creditTeam(s,id,bonus,{source:'objectiveBounty'});result.bounty+=bonus;change.bounty=bonus;}result.vision.push(...gainVision(s,id,lane,b.kind==='tower'?22:14));if(b.kind==='nexus')break;}
   if(hp>0)break;
  }
  if(!result.structures.some(x=>x.destroyed)&&clear>.5){result.blocked=true;gainVision(s,defender,lane,6);}

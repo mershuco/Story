@@ -1,6 +1,7 @@
-import {synergySpikeLabel} from './champion-synergy.js?v=065c21a053a8';
-import {draftConfirmMarkup} from './draft-confirm.js?v=065c21a053a8';
-import {draftSynergies} from './draft-synergies.js?v=065c21a053a8';
+import {synergySpikeLabel} from './champion-synergy.js?v=c6186330c6b9';
+import {draftConfirmMarkup} from './draft-confirm.js?v=c6186330c6b9';
+import {observedSkillTrios} from './season-meta-insights.js?v=c6186330c6b9';
+import {draftSynergies} from './draft-synergies.js?v=c6186330c6b9';
 
 const PAGE_SIZE = 12;
 
@@ -43,6 +44,11 @@ export function draftSynergyMarkup(c, d, view) {
   </article>`;
  };
 
+ const trios=mode==='skills'?observedSkillTrios(view.records,{patch:view.patch,champion:filter,picked,available}).slice(0,6):[];
+ const trioCards=trios.map(trio=>`<article class="synergy-card season-trio" data-synergy-trio="${esc(trio.key)}">
+  <div class="synergy-champions">${trio.ids.map((id,i)=>`<div>${champion(id,'trio-'+trio.key)}<small>${trio.roles[i]}</small></div>`).join('')}</div>
+  <div class="synergy-explanation">${trio.links.map(link=>`<p><strong>${esc(link.champions.map(id=>map[id].name).join(' + '))}</strong> · ${esc(link.label)} <small>${esc(synergySpikeLabel(link))}</small></p>`).join('')}
+  <small>${esc(view.label)} ${trio.games}세트 · ${trio.wins}승 · 현재 패치 ${trio.patchGames}세트${trio.games<5?' · 소표본':''}</small></div></article>`);
  const options = Object.values(map).filter(ch=>ch.available[d.patch]||ch.id===filter)
   .sort((a,b)=>a.name.localeCompare(b.name,'ko'))
   .map(ch=>`<option value="${ch.id}" ${ch.id===filter?'selected':''}>${esc(ch.name)}</option>`).join('');
@@ -55,6 +61,7 @@ export function draftSynergyMarkup(c, d, view) {
    </div>
    <p class="meta-evidence">${esc(view.label)} · ${view.mode==='prior'?'게임 날짜 이전 · ':''}${view.games}세트 기준
    · ${mode==='skills'?'해당 대회에서 한 팀으로 출전한 스킬 연계 조합입니다.':'같은 대회에서 한 팀으로 뛴 기록입니다. 스킬 연계가 설정된 조합은 설명을 함께 표시합니다.'}</p>
+   ${trios.length?`<details class="season-trios"><summary>실전 3인 연계 조합</summary><p class="meta-evidence">같은 팀·포지션으로 출전했고 두 가지 이상의 스킬 연계가 있는 조합입니다.</p><div class="synergy-cards">${trioCards.join('')}</div></details>`:''}
    <div class="synergy-cards">${rows.length?rows.slice(activePage*PAGE_SIZE,(activePage+1)*PAGE_SIZE).map(card).join(''):'<p class="meta-empty">해당 대회에서 확인된 조합이 없습니다.</p>'}</div>
    ${pages>1?`<div class="meta-controls synergy-pagination">
     ${btn('이전','draft-meta-synergy-page','data-id="'+(activePage-1)+'" '+(activePage===0?'disabled':''),'compact ghost')}

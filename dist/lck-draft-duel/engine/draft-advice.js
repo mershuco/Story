@@ -1,4 +1,4 @@
-import {draftMetaCandidates} from './draft-meta.js?v=065c21a053a8';
+import {draftMetaCandidates} from './draft-meta.js?v=c6186330c6b9';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const normalize=s=>String(s??'').toLowerCase();
 // A smoothed evidence score, never a prediction of match win probability.

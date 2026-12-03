@@ -1,4 +1,4 @@
-import {teamChampionCombat,phaseStrength} from './champion-combat.js?v=065c21a053a8';
+import {teamChampionCombat,phaseStrength} from './champion-combat.js?v=c6186330c6b9';
 // Game estimates of team composition, not official champion win-rate statistics.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const set=s=>new Set(s.split(' '));

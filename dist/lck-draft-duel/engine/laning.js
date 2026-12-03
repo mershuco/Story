@@ -1,6 +1,7 @@
-import {championCombatProfile, phaseStrength} from './champion-combat.js?v=065c21a053a8';
-import {activeChampionSynergies} from './champion-synergy.js?v=065c21a053a8';
-import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=065c21a053a8';
+import {championCombatProfile, phaseStrength} from './champion-combat.js?v=c6186330c6b9';
+import {activeChampionSynergies} from './champion-synergy.js?v=c6186330c6b9';
+import {use2026Balance} from './match-balance.js?v=c6186330c6b9';
+import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=c6186330c6b9';
 export {LANE_ROLES};
 
 export const LANING_END = 15;
@@ -37,15 +38,17 @@ export function lanePressure(s, lane) {
 export function laningFarmRate(s, p, from) {
  const opponent = s.stats.find(q => q.team !== p.team && q.role === p.role);
  const early = clamp((LANING_END - from) / Math.max(.001, s.clock - from), 0, 1);
- const earlyRate = EARLY_CS[p.role] ?? 8.4, lateRate = LATE_CS[p.role] ?? 8.4;
+ const refreshed = use2026Balance(s);
+ const earlyRate = (EARLY_CS[p.role] ?? 8.4) * (refreshed && p.role !== 'SUP' ? 1.025 : 1);
+ const lateRate = (LATE_CS[p.role] ?? 8.4) * (refreshed ? ({TOP:1.15,JGL:1.16,MID:1.14,BOT:1.08}[p.role]??1) : 1);
  const lane = ROLE_LANE[p.role];
  const phase = phaseStrength(p.champion, s.clock);
  const matchup = opponent ? pressure(s, p) - pressure(s, opponent) : 0;
  const laneDiff = lane ? lanePressure(s, lane) * (p.team === s.teams[0] ? 1 : -1) : matchup;
  const advantage = clamp(matchup * .0044 + laneDiff * .0025 + form(p) * (s.version>=19?.052:.08), -.21, .16);
  const macro = s.macros[s.teams.indexOf(p.team)];
- const recovery = 1 + clamp(form(p) * (p.role === 'BOT' ? .18 : .1) + (phase - 3) * .025
-  + (macro.split - .55) * .13, -.24, .23);
+ const recovery = 1 + clamp(form(p) * (p.role === 'BOT' ? (refreshed ? .51 : .18) : (refreshed ? .17 : .1)) + (phase - 3) * .025
+  + (macro.split - .55) * .13, refreshed ? -.49 : -.24, refreshed ? .51 : .23);
  let laneRate = earlyRate * (1 + advantage);
  if (lane && early > 0) {
   const side = p.team === s.teams[0] ? 1 : -1;
@@ -66,7 +69,7 @@ export function localFightChance(s, lane, participants, attacker = null) {
   + (championCombatProfile(jungler.champion).pick - 3) * .09 + clamp((pressure(s, jungler) - 85) * .012, -.25, .25) : 0;
  const numbers = participants[blue].length - participants[red].length - owner;
  const synergy = id => activeChampionSynergies(participants[id].map(p => [p.champion, p.role]), s.clock,
-  attacker ? 'gank' : 'skirmish').score;
+  attacker ? 'gank' : 'skirmish',{season2026:s.version>=20}).score;
  const counter = s.clock < LANING_END ? laneCounterEdge(s, lane) : 0;
  return clamp(logistic(lanePressure(s, lane) * .063 + counter * (attacker ? .24 : .96)
   + clamp((gold(blue) - gold(red)) / 1800, -.65, .65)
