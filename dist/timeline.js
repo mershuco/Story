@@ -121,7 +121,7 @@ export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={})
      const area=trip.lane==='jungle'?(side==='blue'?[265,138]:[141,245]):POI[trip.lane];
      target=[area[0]-direction*26,area[1]+direction*18];
      if(scene.kind==='support-roam')via=[[side==='blue'?400:437,side==='blue'?453:380],[350,350]];
-    }else if(trip&&stat?.player===trip.jungle&&!involvedHere){
+    }else if(trip&&stat?.player===trip.jungle&&(scene.kind.startsWith('support-roam')||!involvedHere)){
      const area=trip.lane==='jungle'?(side==='blue'?[265,138]:[141,245]):POI[trip.lane];
      target=[area[0]+direction*23,area[1]-direction*6];
     }

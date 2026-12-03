@@ -302,7 +302,7 @@ function matchPools(s,left,right){let result;function walk(index,remaining,pairs
 export function drawMsi(s,pools){const permutations=a=>a.length===1?[a]:a.flatMap((x,i)=>permutations(a.filter((_,j)=>j!==i)).map(p=>[x,...p]));for(const p2 of permutations(pools[1]))for(const p4 of permutations(pools[3]))for(const p3 of permutations(pools[2])){const pairs=[[pools[0][0],p4[0]],[p2[0],p3[0]],[pools[0][1],p4[1]],[p2[1],p3[1]]];if([pairs.slice(0,2),pairs.slice(2)].every(half=>new Set(half.flat().map(id=>team(s,id).region)).size===4))return pairs;}throw Error('MSI 지역 분리 브래킷을 생성하지 못했습니다.');}
 export function award(s,name,id,prize) {s.trophies.push({year:s.year,name,team:id});const t=team(s,id);t.budget+=prize;if(id===s.myTeam){s.ledger.unshift({date:s.date,amount:prize,category:'우승 상금',description:name});t.fan+=20000;}news(s,`${name} 우승`,`${t.name}이 트로피를 차지했습니다.`);}
 export function nextSeason(s) {if(!s.seasonComplete)throw Error('시즌이 끝나지 않았습니다.');processTrades(s);s.year++;s.date=`${s.year}-${DB.season?.startDate.slice(5)??"01-03"}`;s.phase={key:'PRESEASON',title:'프리시즌'};s.seasonComplete=false;s.activeDraft=null;s.international={};s.regular12=null;s.legend=null;s.rise=null;s.seeds=null;for(const p of Object.values(s.players)){p.fatigue=5;p.morale=75;if(p.owner!==s.myTeam)p.contractEnd=s.year;}news(s,'새 시즌',`${s.year} 시즌. 기본 버전은 ${DB.season?.startYear??2022} 패치 자료와 ${DB.season?.competitionFormat??2025} 대회 틀을 반복합니다. 계약 만료 주전을 확인하세요.`);}
-export function scheduled(s) {return s.matches.filter(m=>m.status==='scheduled').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));}
+export function scheduled(s) {return s.matches.filter(m=>m.status==='scheduled'&&!m.metaPatch).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));}
 export function nextOwnMatch(s) {return scheduled(s).find(m=>m.teams.includes(s.myTeam));}
 export function todayOwnMatch(s) {return scheduled(s).find(m=>m.date<=s.date&&m.teams.includes(s.myTeam));}
 export function advanceDays(s,n=1,autoMatches=false) {
@@ -345,6 +345,8 @@ export function createMetaScrim(s,presetId,opponent){
  if(s.activeDraft||s.activeMatch)throw Error('진행 중인 경기나 밴픽을 먼저 마쳐 주세요.');
  const preset=metaScrimOptions().find(p=>p.id===presetId),club=team(s,opponent);
  if(!preset||!club||opponent===s.myTeam||lineup(s,opponent).length!==5)throw Error('메타와 상대 구단을 확인해 주세요.');
+ const pending=s.matches.find(m=>m.metaPatch===preset.patch&&m.competition===preset.event&&m.status==='scheduled'&&m.teams[1]===opponent&&m.date===s.date);
+ if(pending)return pending;
  const m={id:`${s.year}-META-${s.nextMatchId++}`,teams:[s.myTeam,opponent],date:s.date,
   phase:preset.event,competition:preset.event,metaPatch:preset.patch,metaDate:preset.date,
   round:'메타 실전 스크림',bestOf:1,sets:[],score:[0,0],status:'scheduled',exhibition:true};

@@ -80,6 +80,8 @@ test('the EWC and KeSPA practice path keeps its selected patch and league schedu
  assert.equal(draft.patch,'16.15.1');
  assert.equal(s.date,data.season.startDate);
  assert(match.exhibition);
+ assert(!E.scheduled(s).includes(match));
+ assert.equal(E.createMetaScrim(s,'KESPA:16.15.1','HLE'),match);
  assert.equal(E.metaScrimOptions().length,4);
  assert.equal(E.createMetaScrim(s,'EWC:16.13.1','HLE').competition,'EWC');
 });
