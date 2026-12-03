@@ -1,5 +1,5 @@
-import {activeBattleAnnouncement} from './battle-announcements.js?v=39e359545a84';
-import {objectiveIcon} from './broadcast-hud.js?v=39e359545a84';
+import {activeBattleAnnouncement} from './battle-announcements.js?v=84201acec732';
+import {objectiveIcon} from './broadcast-hud.js?v=84201acec732';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const buffs=side=>`<div class="power-play-team ${side}">${['baron','elder'].map(kind=>`<article class="power-play-card ${kind}" data-power-play="${side}:${kind}" hidden role="status"><div class="power-owner"></div>${objectiveIcon(kind)}<strong class="power-time"></strong><div class="power-progress"><i></i></div></article>`).join('')}</div>`;

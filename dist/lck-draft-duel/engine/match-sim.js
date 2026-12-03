@@ -1,33 +1,35 @@
-import {teamfightCounterEdge} from './teamfight-counters.js?v=39e359545a84';
-import {deathTimerSeconds} from './death-timer.js?v=39e359545a84';
-import * as legacyV10 from './match-sim-v10.js?v=39e359545a84';
-import {initializeEconomy,killReward,settleDeathBounty,markBusy,botQuestReward} from './match-economy.js?v=39e359545a84';
-import {LANING_END,laneEvent,lanePressure,localFightChance,dragonLaneControl,addFightDamage} from './laning.js?v=39e359545a84';
-import {laneCounterEdge} from './lane-counters.js?v=39e359545a84';
-import {estimateChampionDamage} from './champion-damage.js?v=39e359545a84';
-import * as legacyV9 from './match-sim-v9.js?v=39e359545a84';
-import {initializeBounties,updateBounties,claimObjectiveBounty} from './objective-bounties.js?v=39e359545a84';
-import * as legacyV8 from './match-sim-v8.js?v=39e359545a84';
-import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=39e359545a84';
-import {compositionMatchup} from './composition.js?v=39e359545a84';
-import {phaseStrength} from './champion-combat.js?v=39e359545a84';
-import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives.js?v=39e359545a84';
-import * as legacyV7 from './match-sim-v7.js?v=39e359545a84';
-import * as legacyV6 from './match-sim-v6.js?v=39e359545a84';
-import {initializeRift,creditPlayer,creditTeam,farmPlayers,tickRift,gainVision,visionFightGap,visionControl,pushLane,attackStructures,pushNarration,riftSnapshot,superPressure,finishingPlan,closingPressurePlan,collectSideResources,nextBuilding,waveclear} from './rift-state.js?v=39e359545a84';
-import * as legacyV5 from './match-sim-v5.js?v=39e359545a84';
-import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buffCoverage,objectivePower,structurePressure,objectiveSnapshot,DRAKES} from './objective-effects.js?v=39e359545a84';
-import {MATCH_GOLD,adjustedGoldLead,combatHealth,fightCasualties,gainCombatExperience,setCombatHealth,use2026Balance} from './match-balance.js?v=39e359545a84';
-import {canAttemptSteal,estimateExchange,evaluateObjective,objectiveLocation,objectiveParticipants,respawnStall,soulAtStake,stealChance} from './objective-play.js?v=39e359545a84';
+import {roamingEnabled,roamingDecision,activeRoam,roamingParticipants,roamSnapshot,marksmanResistanceEdge,objectiveTempo} from './support-roaming.js?v=84201acec732';
+import {teamfightCounterEdge} from './teamfight-counters.js?v=84201acec732';
+import {deathTimerSeconds} from './death-timer.js?v=84201acec732';
+import * as legacyV10 from './match-sim-v10.js?v=84201acec732';
+import {initializeEconomy,killReward,settleDeathBounty,markBusy,botQuestReward} from './match-economy.js?v=84201acec732';
+import {LANING_END,laneEvent,lanePressure,localFightChance,dragonLaneControl,addFightDamage} from './laning.js?v=84201acec732';
+import {laneCounterEdge} from './lane-counters.js?v=84201acec732';
+import {estimateChampionDamage} from './champion-damage.js?v=84201acec732';
+import * as legacyV9 from './match-sim-v9.js?v=84201acec732';
+import {initializeBounties,updateBounties,claimObjectiveBounty} from './objective-bounties.js?v=84201acec732';
+import * as legacyV8 from './match-sim-v8.js?v=84201acec732';
+import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=84201acec732';
+import {compositionMatchup} from './composition.js?v=84201acec732';
+import {phaseStrength} from './champion-combat.js?v=84201acec732';
+import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives.js?v=84201acec732';
+import * as legacyV7 from './match-sim-v7.js?v=84201acec732';
+import * as legacyV6 from './match-sim-v6.js?v=84201acec732';
+import {initializeRift,creditPlayer,creditTeam,farmPlayers,tickRift,gainVision,visionFightGap,visionControl,pushLane,attackStructures,pushNarration,riftSnapshot,superPressure,finishingPlan,closingPressurePlan,collectSideResources,nextBuilding,waveclear} from './rift-state.js?v=84201acec732';
+import * as legacyV5 from './match-sim-v5.js?v=84201acec732';
+import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buffCoverage,objectivePower,structurePressure,objectiveSnapshot,DRAKES} from './objective-effects.js?v=84201acec732';
+import {MATCH_GOLD,adjustedGoldLead,combatHealth,fightCasualties,gainCombatExperience,setCombatHealth,use2026Balance} from './match-balance.js?v=84201acec732';
+import {canAttemptSteal,estimateExchange,evaluateObjective,objectiveLocation,objectiveParticipants,respawnStall,soulAtStake,stealChance} from './objective-play.js?v=84201acec732';
 export {goldInfluence,battleFactors,battleProbability,matchRandom};
-export const SIMULATION_MODEL='event-v21';
-const LANE_SIMULATION_MODELS=['event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20',SIMULATION_MODEL];
+export const SIMULATION_MODEL='event-v22';
+const LANE_SIMULATION_MODELS=['event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20','event-v21',SIMULATION_MODEL];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const sigmoid=x=>1/(1+Math.exp(-x));
 const round=n=>Math.round(n*1000)/1000;
 function draw(s,external){if(external)return external();let t=s.rng=(s.rng+0x6D2B79F5)>>>0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}
 function weighted(entries,rng){let roll=rng()*entries.reduce((n,[,w])=>n+w,0);return entries.find(([,w])=>(roll-=w)<=0)?.[0]??entries.at(-1)[0];}
 function shuffle(items,rng){items=[...items];for(let i=items.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
+const ROAM_AREA={top:'탑',mid:'미드',jungle:'상대 상단 정글'};
 const enemy=(s,id)=>s.teams.find(t=>t!==id);
 const name=(s,id)=>s.input.teamNames?.[id]??id;
 const comp=(s,id)=>id===s.input.blue?s.input.compositionBlue:s.input.compositionRed;
@@ -44,6 +46,7 @@ function record(s,{kind,title,location='mid',roles=null,team=null,kills=[],objec
  s.minLead[blue]=Math.min(s.minLead[blue],lead);s.minLead[red]=Math.min(s.minLead[red],-lead)||0;
  const e={minute:s.clock,second:Math.round(s.clock*60),kind,type:kind==='opening'?'start':kind==='nexus'?'end':'event',title:comeback&&kind!=='nexus'?'골드 역전 · '+title:title,location,...(roles?{roles}:{}),team,kills,objective,lead,gold:{...s.gold},score:{...s.score},dragons:{...s.dragons},grubs:{...s.grubs},comeback,objectiveState:objectiveSnapshot(s),rift:riftSnapshot(s),...extra};
  e.text=extra.text??(kind==='opening'?'양 팀이 라인과 정글 동선을 선택합니다.':kind==='objective-setup'?`${OBJECTIVE_NAMES[s.pending?.kind]??'오브젝트'} 앞에서 교전 또는 자원 교환을 준비합니다.`:kind==='recall'?'선수들이 귀환해 정비하고 다음 동선을 선택합니다.':kind==='nexus'?`${name(s,team)}이 넥서스를 파괴합니다.`:objective?`${name(s,team)}이 ${OBJECTIVE_NAMES[objective.kind]??'포탑'}${objective.count?` ${objective.count}마리`:''}${objective.steal?'을 스틸합니다.':'을 확보합니다.'}`:kills.length?`${name(s,team)}이 교전에서 ${kills.filter(k=>s.stats.find(p=>p.player===k.killer)?.team===team).length}킬을 만들었습니다.`:`${name(s,team)}이 ${kind==='split'?'사이드 압박':kind==='vision'?'시야와 진입로 통제':'라인·정글 자원 확보'}로 운영합니다.`);
+ if(roamingEnabled(s))e.roams=roamSnapshot(s);
  if(e.championSynergies?.length)e.text+=' 조합 연계 · '+e.championSynergies.map(combo=>name(s,combo.team)+' '+(combo.powerSpike?'강한 구간 · ':'')+combo.label).join(' / ')+'.';
  if(e.bounty)e.text+=` 제압·오브젝트 보상 ${e.bounty}G.`;s.events.push(e);return e;
 }
@@ -59,6 +62,7 @@ export function createMatchState(input,seed=0,external){
  // Timers schedule a team's first setup, after the monster becomes available.
  if(use2026Balance(s))s.timers.baron+=2.1+rng()*1.9;
  initializeObjectives(s,rng);initializeRift(s);initializeBounties(s);s.respawnAt={};initializeEconomy(s);
+ if(roamingEnabled(s)){s.supportRoams={};s.roamCampAt={};}
  if(version>=15){
   s.timers.dragon+=.65+rng()*.7;
   s.farmReturnAt={};s.duoKillAt={};s.lastLaneRoll=1.65;
@@ -73,6 +77,10 @@ function combatEstimate(s,minute,kind,roles=null,execution=0,participants=null){
  const blueStats=s.stats.filter(p=>p.team===blue),redStats=s.stats.filter(p=>p.team===red);
  if(s.version>=19){
   participants??=objectiveParticipants(s,roles,minute);
+  if(roamingEnabled(s)){
+   const location=['dragon','elder','grubs','herald','baron'].includes(kind)?kind:s.battleLocation??'mid';
+   participants=Object.fromEntries(s.teams.map(id=>[id,roamingParticipants(s,participants[id],location,minute)]));
+  }
   const readiness=id=>participants[id].reduce((sum,p)=>sum+.52+.48*combatHealth(s,p,minute),0);
   execution+=clamp((readiness(blue)-readiness(red))*5.3,-17,17);
  }
@@ -91,7 +99,7 @@ function combatEstimate(s,minute,kind,roles=null,execution=0,participants=null){
  const visionGap=visionFightGap(s,['dragon','elder'].includes(kind)?'dragon':['baron','grubs'].includes(kind)||s.version>=19&&kind==='herald'?'baron':s.battleLocation??'mid');
  const counter=s.version>=21?teamfightCounterEdge(participants[blue],participants[red],{minute,kind,
   health:p=>combatHealth(s,p,minute)}):0;
- const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap+counter,scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
+ const factors=battleFactors({powerGap:s.powerGap,championGap:s.championGap,lead,minute,compositionGap:matchup.gap+counter+marksmanResistanceEdge(s)*10,scaleGap,buffGap:buffGap+visionGap,execution,strategyGap:strategy(s.input.blueStrategy)-strategy(s.input.redStrategy)});
  return {probability:factors.probability,matchup,factors,effects,visionGap};
 }
 export function objectivePreview(s){
@@ -99,10 +107,12 @@ export function objectivePreview(s){
  if(!s.pending)return null;const p=s.pending,[blue,red]=s.teams,c=combatEstimate(s,p.minute,p.kind,p.roles);
  const updated=s.version>=19,location=updated?objectiveLocation(p.kind):['grubs','baron'].includes(p.kind)?'baron':'dragon';
  const dead=updated?s.stats.filter(q=>(s.respawnAt[q.player]??0)>p.minute).map(q=>q.player):[];
- const secure=objectiveChances({blue,red,roster:s.stats,stats:s.stats,dead,roles:p.roles,skills:s.input.smiteSkills??[75,75],fightChance:c.probability,visionGap:visionFightGap(s,location)/3.6});
+ if(roamingEnabled(s))for(const player of s.stats)if(!roamingParticipants(s,[player],p.kind,p.minute).length)dead.push(player.player);
+ const secure=objectiveChances({blue,red,roster:s.stats,stats:s.stats,dead,roles:p.roles,skills:s.input.smiteSkills??[75,75],fightChance:c.probability,visionGap:visionFightGap(s,location)/3.6,damageTempo:objectiveTempo(s,p.kind,dead)});
  const preview={...p,tradePolicy:'earned',tradeRange:[0,350],tradeFarmMax:350,redTradeFarmMax:350,tradePlan:Object.fromEntries(s.teams.map(id=>[id,updated?estimateExchange(s,id,p.kind):tradePlan(s,id,p.kind)])),objectiveBounty:s.objectiveBounty?.team??null,fightChance:c.probability,secureChance:secure.blueChance,secure,dragons:{...s.dragons},grubs:{...s.grubs},gold:{...s.gold},macros:s.macros.map(m=>m.label),dragonType:s.dragonType,riftType:s.riftType,soul:s.soul,objectiveState:objectiveSnapshot(s),buffPower:c.effects,vision:s.teams.map(id=>Math.round(visionControl(s,id,location))),visionFightGap:c.visionGap};
  if(updated){
   preview.participants=objectiveParticipants(s,p.roles,p.minute);
+  if(roamingEnabled(s))for(const id of s.teams)preview.participants[id]=roamingParticipants(s,preview.participants[id],p.kind,p.minute);
   preview.assessment=Object.fromEntries(s.teams.map(id=>[id,evaluateObjective(s,id,preview)]));
  }
  return preview;
@@ -116,9 +126,10 @@ function tradePlan(s,id,kind){
 function battle(s,kind,location,roles,rng,laneFight=null){
  s.battleLocation=location;
  const [blue,red]=s.teams,before=s.gold[blue]-s.gold[red],c=combatEstimate(s,s.clock,kind,roles,(rng()-rng())*3.5,laneFight?.participants),byId=Object.fromEntries(s.stats.map(p=>[p.player,p])),pools=laneFight?.participants??Object.fromEntries(s.teams.map(id=>[id,s.stats.filter(p=>p.team===id&&(!roles||roles.includes(p.role))&&(s.respawnAt[p.player]??0)<=s.clock)]));
- const gank=laneFight&&kind==='gank',localOdds=laneFight?localFightChance(s,location,pools,gank?laneFight.attacker:null):c.probability;
+ const gank=laneFight&&(kind==='gank'||laneFight.roam),localOdds=laneFight?localFightChance(s,location,pools,gank?laneFight.attacker:null):c.probability;
  const roll=rng(),winner=!pools[blue].length?red:!pools[red].length?blue:laneFight&&!gank?laneFight.attacker:roll<localOdds?blue:red,loser=enemy(s,winner),quotes=Object.fromEntries(s.stats.map(p=>[p.player,killReward(s,p)]));
  const elder=buffCoverage(s,'elder',winner,s.clock,roles),extraExecute=elder>0&&rng()<elder*.65;
+ if(roamingEnabled(s)&&!laneFight)for(const id of s.teams)pools[id]=roamingParticipants(s,pools[id],location,s.clock);
  let wins,losses;
  if(s.version>=19&&!laneFight){
   [wins,losses]=fightCasualties({rng,winnerSize:pools[winner].length,loserSize:pools[loser].length,
@@ -204,7 +215,8 @@ function takeLaningDragon(s,time,rng){
  const {blueReady,redReady,blueChance}=dragonLaneControl(s);
  if(!blueReady&&!redReady){s.timers.dragon=s.clock+.5;return true;}
  const owner=rng()<blueChance?blue:red;
- const helpers=s.stats.filter(p=>p.team===owner&&['JGL','BOT','SUP'].includes(p.role)&&(s.respawnAt[p.player]??0)<=s.clock);
+ let helpers=s.stats.filter(p=>p.team===owner&&['JGL','BOT','SUP'].includes(p.role)&&(s.respawnAt[p.player]??0)<=s.clock);
+ if(roamingEnabled(s))helpers=roamingParticipants(s,helpers,'dragon',s.clock);
  markBusy(s,helpers,s.clock+.18);gainVision(s,owner,'dragon',7);
  for(const p of helpers){const quest=botQuestReward(s,p,{points:30});if(quest)creditPlayer(s,p.player,quest,{source:'roleQuest'});}
  const reward=awardObjective(s,'dragon',owner,rng);
@@ -266,11 +278,12 @@ function resolveObjective(s,action,controlledTeam,rng){
  const raider=updated?s.teams.find(id=>actions[id]==='steal'):null;
  const blueRaiderChance=raider?(raider===blue?stealChance(s,raider,preview):1-stealChance(s,raider,preview)):null;
  const vis=visionFightGap(s,updated?location:['grubs','baron'].includes(p.kind)?'baron':'dragon')/3.6;
- const liveDead=()=>s.stats.filter(p=>(s.respawnAt[p.player]??0)>s.clock).map(p=>p.player);
+ const liveDead=()=>s.stats.filter(player=>(s.respawnAt[player.player]??0)>s.clock||
+  roamingEnabled(s)&&!roamingParticipants(s,[player],p.kind,s.clock).length).map(p=>p.player);
  const rush=fighters.length===2&&(!updated||!important)&&rng()<(updated?.15:.3);
- const rushSecure=rush?objectiveChances({blue,red,roster:s.stats,stats:s.stats,...(updated?{dead:liveDead()}:{}),roles:p.roles,skills:s.input.smiteSkills??[75,75],fightChance:preview.fightChance,control:'rush',visionGap:vis}):null;
+ const rushSecure=rush?objectiveChances({blue,red,roster:s.stats,stats:s.stats,...(updated?{dead:liveDead()}:{}),roles:p.roles,skills:s.input.smiteSkills??[75,75],fightChance:preview.fightChance,control:'rush',visionGap:vis,damageTempo:objectiveTempo(s,p.kind,liveDead())}):null;
  const c=fighters.length===2?battle(s,p.kind,location,p.roles,rng):null;
- const secure=rushSecure??objectiveChances({blue,red,roster:s.stats,stats:s.stats,dead:rush?[]:liveDead(),roles:p.roles,skills:s.input.smiteSkills??[75,75],fightChance:preview.fightChance,control:rush?'rush':c?.winner===blue?'blue':'red',setup:rush?1:.65,visionGap:visionFightGap(s,updated?location:['grubs','baron'].includes(p.kind)?'baron':'dragon')/3.6});
+ const secure=rushSecure??objectiveChances({blue,red,roster:s.stats,stats:s.stats,dead:rush?[]:liveDead(),roles:p.roles,skills:s.input.smiteSkills??[75,75],fightChance:preview.fightChance,control:rush?'rush':c?.winner===blue?'blue':'red',setup:rush?1:.65,damageTempo:objectiveTempo(s,p.kind,liveDead()),visionGap:visionFightGap(s,updated?location:['grubs','baron'].includes(p.kind)?'baron':'dragon')/3.6});
  const initiator=c?(rush?(preview.secureChance>=.5?blue:red):c.winner):fighters[0],count=p.kind==='grubs'?3:1,owners=[];
  for(let n=0;n<count;n++)owners.push(fighters.length===1&&!raider?fighters[0]:rng()<(blueRaiderChance??secure.blueChance)?blue:red);
  const totals=Object.fromEntries(s.teams.map(id=>[id,owners.filter(owner=>owner===id).length])),main=totals[blue]>totals[red]?blue:red,steal=owners.some(owner=>owner!==initiator);let reward;
@@ -372,7 +385,106 @@ function macroEvent(s,rng){
   resolveCampaign(s,c.winner,rng,{lane,dead:c.dead,uncontested:c.winnerKills>=3||s.version>=19&&s.clock>=35&&bigWin,baron:buffCoverage(s,'baron',c.winner)>0,bigWin});
  }
 }
+function roamingLocation(lane){return lane==='jungle'?'upper':lane;}
+function planSupportRoam(s,rng){
+ if(!roamingEnabled(s)||s.clock<3.25)return false;
+ const objective=nextObjective(s),plans=s.teams.flatMap(id=>{
+  const plan=roamingDecision(s,id,{pressure:lane=>lanePressure(s,lane),
+   vision:(team,lane)=>visionControl(s,team,lane==='jungle'?'baron':lane),objective});
+  return plan&&rng()<plan.probability?[{...plan,team:id}]:[];
+ });
+ if(!plans.length)return false;
+ const choice=plans.sort((a,b)=>b.net-a.net)[0];
+ const {targets,...details}=choice;
+ const target=weighted(targets.map(t=>[t,Math.max(.01,t.net-.08)*(t.lane==='mid'?1.16:1)]),rng);
+ const plan={...details,...target},travel=(plan.lane==='mid'?.27:.43)*(1.12-.28*plan.move);
+ const duration=travel+.41+.24*rng()+.23*Number(plan.lane!=='mid'&&s.input.roaming.minor>=11&&s.input.roaming.minor<16);
+ s.supportRoams[plan.team]={...plan,start:s.clock,arrive:s.clock+travel,answer:s.clock+travel+.23,until:s.clock+duration};
+ record(s,{kind:'support-roam',title:`${name(s,plan.team)} · 서포터 로밍`,location:roamingLocation(plan.lane),team:plan.team,
+  participants:[plan.support,plan.escort],text:`${name(s,plan.team)} 서포터가 바텀 웨이브를 정리한 뒤 정글러와 ${ROAM_AREA[plan.lane]} 쪽으로 이동합니다. 바텀은 단독으로 라인을 지킵니다.`});
+ return true;
+}
+function nextRoamEvent(s){
+ if(!roamingEnabled(s))return null;
+ return Object.values(s.supportRoams).flatMap(trip=>[
+  ...(!trip.arrived?[{trip,at:trip.arrive,action:'arrive'}]:[]),
+  ...(!trip.answered?[{trip,at:trip.answer,action:'answer'}]:[]),
+  ...(!trip.returned?[{trip,at:trip.until,action:'return'}]:[])
+ ]).sort((a,b)=>a.at-b.at)[0]??null;
+}
+function roamPools(s,id,location,include){
+ const groups={};
+ for(const side of s.teams){
+  const roles=include[side===id?0:1];
+  groups[side]=roamingParticipants(s,s.stats.filter(p=>p.team===side&&roles.includes(p.role)),location,s.clock);
+ }
+ return groups;
+}
+function resolveRoamArrival(s,trip,rng){
+ const id=trip.team,opponent=enemy(s,id),{lane}=trip,location=roamingLocation(lane);
+ trip.arrived=true;
+ const roles=lane==='jungle'?['JGL','SUP']:lane==='top'?['TOP','JGL','SUP']:['MID','JGL','SUP'];
+ const defenders=lane==='jungle'?['JGL','SUP']:lane==='top'?['TOP','JGL']:['MID','JGL'];
+ const pools=roamPools(s,id,location,[roles,defenders]);
+ const supported=pools[id].some(p=>p.player===trip.support);
+ if(!supported)return;
+ const contact=pools[id].length>=2&&pools[opponent].length&&rng()<clamp(.20+.36*trip.tool+.26*trip.visionEdge,.1,.66);
+ const kind=lane==='jungle'?'skirmish':lane==='top'&&rng()<.42?'dive':'gank';
+ const fight=contact?battle(s,kind,lane==='jungle'?'top':lane,roles,rng,{participants:pools,attacker:id,roam:true}):null;
+ const winner=fight?.winner??id,kit=s.input.roaming.teams[id].support;
+ const visionArea=lane==='jungle'?'baron':lane;
+ gainVision(s,winner,visionArea,winner===id?9+kit.vision*12:10);
+ const ownJungle=pools[id].find(p=>p.role==='JGL'&&!fight?.dead.includes(p.player));
+ let camp=0;
+ if(lane==='jungle'&&winner===id&&ownJungle&&s.clock-(s.roamCampAt[id]??-3)>2.25&&rng()<.34+kit.jungle*.35){
+  camp=85;creditPlayer(s,ownJungle.player,camp,{source:'sideJungle'});ownJungle.cs+=4;s.roamCampAt[id]=s.clock;
+  markBusy(s,pools[opponent].filter(p=>p.role==='JGL'),s.clock+.26);
+ }
+ if(lane!=='jungle'&&winner===id){
+  const target=pools[opponent].find(p=>p.role===(lane==='top'?'TOP':'MID'));
+  if(target&&s.wavePressure[id][lane]>.43)markBusy(s,[target],s.clock+(fight?.winnerKills?.18:.10));
+  s.wavePressure[id][lane]=Math.max(s.wavePressure[id][lane],.66);
+ }
+ if(rng()<.45+kit.gank*.3)trip.questHit=true;
+ const participants=Object.values(pools).flat().map(p=>p.player);
+ record(s,{kind:'support-roam-impact',title:`${name(s,id)} · ${ROAM_AREA[lane]} 로밍`,location,team:winner,participants,kills:fight?.kills??[],...fight?.info,
+  text:fight?`${name(s,id)}의 정글·서폿 합류에 ${name(s,winner)}이 교전을 가져갑니다.`:camp?`${name(s,id)}이 적 정글 시야와 캠프를 확보합니다. +${camp}G.`:`${name(s,id)}이 ${ROAM_AREA[lane]} 진입로에 와드를 설치하고 합류 경로를 확보합니다.`});
+}
+function answerRoam(s,trip,rng){
+ trip.answered=true;
+ if(!trip.arrived||activeRoam(s,enemy(s,trip.team)))return;
+ const defender=trip.team,id=enemy(s,defender),pools=roamPools(s,id,'bot',[['BOT','SUP','JGL'],['BOT','SUP','JGL']]);
+ if(!pools[id].some(p=>p.role==='BOT')||!pools[id].some(p=>p.role==='SUP')||!pools[defender].some(p=>p.role==='BOT'))return;
+ const threat=s.input.roaming.teams[id].support;
+ if(rng()>=trip.risk*.86)return;
+ s.wavePressure[id].bot=Math.max(.55,s.wavePressure[id].bot);
+ const jungler=pools[id].some(p=>p.role==='JGL');
+ const cover=pools[defender].some(p=>p.role==='JGL');
+ const dive=jungler&&!cover&&rng()<trip.risk*threat.dive*.55;
+ const roles=['BOT','SUP','JGL'];
+ const fight=dive?battle(s,'dive','bot',roles,rng,{participants:pools,attacker:id,roam:true}):null;
+ const push=!fight||fight.winner===id?attackStructures(s,id,{lane:'bot',rng,roles:dive?roles:['BOT','SUP'],
+  damageScale:.36+trip.risk*.36,maxStructures:1,dead:fight?.dead??[],consumeWave:true}):null;
+ if(!push?.gold&&!dive)trip.frozen=true;
+ if(push?.gold)gainVision(s,id,'bot',6);
+ record(s,{kind:'roam-counterplay',title:`${name(s,id)} · 빈 바텀 ${dive?'다이브':trip.frozen?'웨이브 압박':'포탑 압박'}`,location:'bot',team:fight?.winner??id,
+  participants:Object.values(pools).flat().map(p=>p.player),kills:fight?.kills??[],...fight?.info,push,
+  text:dive?`${name(s,id)}이 서포터가 없는 바텀을 다이브합니다.`:push?.gold?`${name(s,id)}이 로밍으로 빈 바텀 포탑에서 +${push.gold}G를 얻습니다.`:`${name(s,id)}이 웨이브를 잡아 혼자 남은 바텀의 CS와 경험치를 압박합니다.`});
+}
+function supportRoamEvent(s,{trip,at,action},rng){
+ farming(s,Math.max(s.clock+.02,Math.ceil(at*1000)/1000),rng);
+ if(action==='arrive')resolveRoamArrival(s,trip,rng);
+ else if(action==='answer')answerRoam(s,trip,rng);
+ else{
+  trip.returned=true;
+  const support=s.stats.find(p=>p.player===trip.support);
+  if((s.respawnAt[support.player]??0)<=s.clock)record(s,{kind:'support-roam-return',title:`${name(s,trip.team)} · 서포터 바텀 복귀`,location:'bot',team:trip.team,
+   participants:[trip.support],text:`${name(s,trip.team)} 서포터가 바텀으로 돌아와 웨이브와 원딜을 보호합니다.`});
+ }
+}
+
 function laningEvent(s,rng){
+ if(planSupportRoam(s,rng)){s.lastLaneRoll=s.clock;return;}
  const elapsed=s.clock-s.lastLaneRoll;s.lastLaneRoll=s.clock;
  const event=laneEvent(s,elapsed,rng);
  if(!event){
@@ -415,7 +527,12 @@ export function advanceMatch(s,{controlledTeam=null,action=null,auto=false,maxEv
  for(let guard=0;guard<700&&!s.finished;guard++){
   const finish=finishingPlan(s);if(finish){s.pending=null;resolveClosing(s,finish,rng);if(s.events.length-startCount>=maxEvents)return s;continue;}
   const pressure=closingPressurePlan(s);if(pressure){resolveClosing(s,pressure,rng,{pressure:true});if(s.events.length-startCount>=maxEvents)return s;continue;}
-  const next=nextObjective(s),followup=s.baronFollowup;
+  const next=nextObjective(s),followup=s.baronFollowup,roam=nextRoamEvent(s);
+  if(roam&&roam.at<=Math.min(s.nextMacro,next?.[1]??Infinity,followup?.minute??Infinity)){
+   supportRoamEvent(s,roam,rng);
+   if(s.events.length-startCount>=maxEvents)return s;
+   continue;
+  }
   if(followup&&followup.minute<=Math.min(s.nextMacro,next?.[1]??Infinity)){
    s.baronFollowup=null;
    if(s.clock<followup.until&&buffCoverage(s,'baron',followup.team)>=.4){

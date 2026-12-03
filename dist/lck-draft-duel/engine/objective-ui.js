@@ -1,6 +1,6 @@
-import {objectiveIcon} from './broadcast-hud.js?v=39e359545a84';
-import {objectiveRewardText,DRAKES} from './objective-effects.js?v=39e359545a84';
-import {OBJECTIVE_NAMES} from './macro-objectives.js?v=39e359545a84';
+import {objectiveIcon} from './broadcast-hud.js?v=84201acec732';
+import {objectiveRewardText,DRAKES} from './objective-effects.js?v=84201acec732';
+import {OBJECTIVE_NAMES} from './macro-objectives.js?v=84201acec732';
 export function objectiveDecisionMarkup(c,set){
  const {state:s,esc,img,btn}=c,p=set.pending;if(!p)return '';
  const blue=set.blue===s.myTeam,side=blue?'blue':'red',other=blue?'red':'blue',chance=n=>Math.round((blue?n:1-n)*100),skills=p.secure;

@@ -19,12 +19,12 @@ export function secureTools(roster,team,stats=[],dead=[],roles=null,setup=1){
  }).sort((a,b)=>b.value-a.value);
  return {bonus:Math.min(3.4,(tools[0]?.value??0)+(tools[1]?.value??0)*.35),tools};
 }
-export function objectiveChances({blue,red,roster,stats=[],dead=[],roles=null,skills=[75,75],fightChance=.5,control='even',setup=1,visionGap=0}={}){
+export function objectiveChances({blue,red,roster,stats=[],dead=[],roles=null,skills=[75,75],fightChance=.5,control='even',setup=1,visionGap=0,damageTempo=0}={}){
  const alive=id=>roster.filter(p=>p.team===id&&!dead.includes(p.player)&&(!roles||roles.includes(p.role)));
  const ba=alive(blue),ra=alive(red),bj=ba.some(p=>p.role==='JGL'),rj=ra.some(p=>p.role==='JGL');
  const bt=secureTools(roster,blue,stats,dead,roles,setup),rt=secureTools(roster,red,stats,dead,roles,setup);
  const smiteGap=(bj?skills[0]:0)-(rj?skills[1]:0),burstGap=bt.bonus-rt.bonus;
- const finish=(base)=>!ba.length?0:!ra.length?1:clamp(sigmoid(base+smiteGap*.026+burstGap*.42+visionGap*.25),.015,.985);
+ const finish=(base)=>!ba.length?0:!ra.length?1:clamp(sigmoid(base+smiteGap*.026+burstGap*.42+visionGap*.25+damageTempo*.42),.015,.985);
  const win=finish(2.5),lose=finish(-2.5),race=finish(Math.log(clamp(fightChance,.02,.98)/(1-clamp(fightChance,.02,.98)))*.35);
  const blueChance=control==='blue'?win:control==='red'?lose:control==='rush'?race:fightChance*win+(1-fightChance)*lose;
  return {blueChance,blueIfWin:win,blueIfLose:lose,blueSmite:bj?skills[0]:0,redSmite:rj?skills[1]:0,blueTools:bt.tools,redTools:rt.tools,blueJunglerAlive:bj,redJunglerAlive:rj};

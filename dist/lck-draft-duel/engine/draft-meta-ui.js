@@ -1,8 +1,8 @@
-import {draftSynergyMarkup} from './draft-synergy-ui.js?v=39e359545a84';
-import {draftMetaView,META_ROLES} from './draft-meta.js?v=39e359545a84';
-import {draftAdvice} from './draft-advice.js?v=39e359545a84';
-import {championInsightMarkup} from './season-meta-insights.js?v=39e359545a84';
-import {draftConfirmMarkup} from './draft-confirm.js?v=39e359545a84';
+import {draftSynergyMarkup} from './draft-synergy-ui.js?v=84201acec732';
+import {draftMetaView,META_ROLES} from './draft-meta.js?v=84201acec732';
+import {draftAdvice} from './draft-advice.js?v=84201acec732';
+import {championInsightMarkup,observedRoamingMarkup} from './season-meta-insights.js?v=84201acec732';
+import {draftConfirmMarkup} from './draft-confirm.js?v=84201acec732';
 export function draftMetaMarkup(c,d,m){
  const {data,state:s,ui,E,esc,img,btn}=c;
  const scoped=d.competition==='DUEL'&&d.matchPhase!=='DUEL';
@@ -10,6 +10,7 @@ export function draftMetaMarkup(c,d,m){
  const open=!!ui.draftMetaOpen,role=ui.draftMetaRole??'all',turn=E.draftTurn(d),human=turn?.team===s.myTeam&&!ui.draftBusy;
  const champions=scoped?data.champions.map(ch=>({...ch,roles:E.draftChampionRoles(s,d,ch)})):data.champions;
  const lanes=role==='all'?META_ROLES:[role],limit=role==='all'?4:12,ours=d.blue===s.myTeam?'blue':'red',other=ours==='blue'?'red':'blue',kind=turn?.kind??'pick';
+ const roamingEvidence=observedRoamingMarkup(c,view);
  const laneMarkup=r=>{
   const unavailable=id=>E.draftUnavailableReason(s,d,id),team=kind==='ban'?d[other]:s.myTeam,player=s.players[s.teams[team].lineup[r]];
   const rows=draftAdvice(view,r,{champions,available:id=>!unavailable(id),limit,kind,set:d.set,player:player?.name,mastery:id=>E.mastery(s,player?.id,id),allies:d.picks[ours].map(p=>p.champion),opponents:d.picks[other].map(p=>p.champion)});
@@ -19,5 +20,5 @@ export function draftMetaMarkup(c,d,m){
  };
  const evidence=view.allSeason?`2026 전체 ${view.games}세트 · P/B는 밴이 확인된 1세트 ${view.openingGames}경기 기준`:view.empty?`${view.mode==='prior'?'게임 날짜 이전 ':''}해당 대회의 확인된 기록이 없습니다. 다른 대회 기록은 섞지 않습니다.`:`${view.mode==='prior'?'게임 날짜 이전 ':''}${scoped?'선택 메타':'동일 대회'} 전체 ${view.games}세트 · 현재 패치 ${view.patchGames}세트 · ${view.firstDate.slice(5,10)}~${view.lastDate.slice(5,10)}${view.banGames<view.games?` · 밴이 확인된 ${view.banGames}세트로 P/B 산출`:''} · 다른 대회 자료 제외${!scoped&&view.mode==='event'?' · 진행일 이후 기록을 포함한 회고 참고':''}`;
  const modes=scoped?'':`<div class="meta-modes">${btn(view.allSeason?'2026 전체 기록':'대회 전체 기록','draft-meta-mode','data-id="event" aria-pressed="'+((ui.draftMetaMode??'event')==='event')+'"',(ui.draftMetaMode??'event')==='event'?'compact primary':'compact')}${view.allSeason?'':btn('현재 시점 참고','draft-meta-mode','data-id="prior" aria-pressed="'+(ui.draftMetaMode==='prior')+'"',ui.draftMetaMode==='prior'?'compact primary':'compact')}</div>`;
- return `<section class="draft-meta-panel" aria-label="대회별 포지션 메타"><header><div><span>2026 ${view.allSeason?'전체 시즌':'대회별'} ${kind==='ban'?'밴':'픽'} 추천</span><h2>${esc(view.label)} <small>PATCH ${esc(E.patchLabel(d.patch))}</small></h2></div>${btn(open?'메타 접기':'OP·주요 픽 보기','draft-meta-toggle','aria-expanded="'+open+'"','compact ghost')}</header>${open?`<div class="meta-controls">${modes}<div class="meta-roles">${['all',...META_ROLES].map(r=>btn(r==='all'?'전 라인':r,'draft-meta-role',`data-id="${r}" aria-pressed="${role===r}"`,role===r?'compact active':'compact')).join('')}</div>${btn(ui.draftMetaAvailable?'선택 가능만 ✓':'선택 가능만','draft-meta-available',`aria-pressed="${!!ui.draftMetaAvailable}"`,'compact ghost')}</div><p class="meta-evidence">${esc(evidence)}</p>${view.customRounds?'<p class="meta-footnote">게임은 아시안게임 없이 3~5R를 진행합니다. 확인된 실전 자료는 2026 정규 3·4R이며, 실제 5R 기록은 없습니다.</p>':''}<div class="meta-lanes ${role!=='all'?'single-lane':''}">${lanes.map(laneMarkup).join('')}</div><p class="meta-footnote">${view.allSeason?'2026 시즌 전체의 픽·밴·승·동반 조합을 집계합니다.':'선택 메타의 픽·승·세트 순서·동반 조합·같은 라인 맞대결을 집계합니다.'} 참고 점수는 승률이 아닙니다. OP는 ${view.priorityPatch?'적용 패치':'해당 대회'} 1세트 10경기 이상·P/B 65% 이상 기준입니다. 소진 시 다음 후보로 자동 보충하며 미관측 대체 픽을 구분합니다. 라인은 배치 제안이며 최종 포지션은 밴픽 종료 후 자유롭게 정합니다.</p>`:''}</section>${draftSynergyMarkup(c,d,view)}`;
+ return `<section class="draft-meta-panel" aria-label="대회별 포지션 메타"><header><div><span>2026 ${view.allSeason?'전체 시즌':'대회별'} ${kind==='ban'?'밴':'픽'} 추천</span><h2>${esc(view.label)} <small>PATCH ${esc(E.patchLabel(d.patch))}</small></h2></div>${btn(open?'메타 접기':'OP·주요 픽 보기','draft-meta-toggle','aria-expanded="'+open+'"','compact ghost')}</header>${open?`<div class="meta-controls">${modes}<div class="meta-roles">${['all',...META_ROLES].map(r=>btn(r==='all'?'전 라인':r,'draft-meta-role',`data-id="${r}" aria-pressed="${role===r}"`,role===r?'compact active':'compact')).join('')}</div>${btn(ui.draftMetaAvailable?'선택 가능만 ✓':'선택 가능만','draft-meta-available',`aria-pressed="${!!ui.draftMetaAvailable}"`,'compact ghost')}</div><p class="meta-evidence">${esc(evidence)}</p>${roamingEvidence}${view.customRounds?'<p class="meta-footnote">게임은 아시안게임 없이 3~5R를 진행합니다. 확인된 실전 자료는 2026 정규 3·4R이며, 실제 5R 기록은 없습니다.</p>':''}<div class="meta-lanes ${role!=='all'?'single-lane':''}">${lanes.map(laneMarkup).join('')}</div><p class="meta-footnote">${view.allSeason?'2026 시즌 전체의 픽·밴·승·동반 조합을 집계합니다.':'선택 메타의 픽·승·세트 순서·동반 조합·같은 라인 맞대결을 집계합니다.'} 참고 점수는 승률이 아닙니다. OP는 ${view.priorityPatch?'적용 패치':'해당 대회'} 1세트 10경기 이상·P/B 65% 이상 기준입니다. 소진 시 다음 후보로 자동 보충하며 미관측 대체 픽을 구분합니다. 라인은 배치 제안이며 최종 포지션은 밴픽 종료 후 자유롭게 정합니다.</p>`:''}</section>${draftSynergyMarkup(c,d,view)}`;
 }

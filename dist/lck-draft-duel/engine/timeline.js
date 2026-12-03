@@ -1,12 +1,12 @@
-import {attachBattleAnnouncements,killRevealProgress} from './battle-announcements.js?v=39e359545a84';
-import {structurePosition} from './broadcast-hud.js?v=39e359545a84';
-import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=39e359545a84';
-import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=39e359545a84';
+import {attachBattleAnnouncements,killRevealProgress} from './battle-announcements.js?v=84201acec732';
+import {structurePosition} from './broadcast-hud.js?v=84201acec732';
+import {replayMatch,SIMULATION_MODEL} from './match-sim.js?v=84201acec732';
+import {buildLanePlayback,laneActorTarget,laneHealth,sampleLaneActors} from './lane-playback.js?v=84201acec732';
 // Deterministic highlight reconstruction. This layer never changes match results or save RNG.
 const ROLES=['TOP','JGL','MID','BOT','SUP'];
 const BASE={blue:[63,537],red:[537,63]};
 const LANES={blue:{TOP:[82,235],JGL:[181,413],MID:[260,340],BOT:[392,520],SUP:[365,509]},red:{TOP:[232,82],JGL:[423,178],MID:[340,260],BOT:[520,392],SUP:[509,365]}};
-const POI={top:[95,175],mid:[300,300],bot:[485,447],dragon:[410,400],herald:[205,195],baron:[205,195],grubs:[205,195],baseBlue:BASE.blue,baseRed:BASE.red};
+const POI={upper:[207,213],top:[95,175],mid:[300,300],bot:[485,447],dragon:[410,400],herald:[205,195],baron:[205,195],grubs:[205,195],baseBlue:BASE.blue,baseRed:BASE.red};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 function seeded(seed){return()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
@@ -33,7 +33,7 @@ function take(queue,amount,roles){
 export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={}){
  const rng=seeded(hash(JSON.stringify([set.blue,set.red,set.number,set.winner,set.picks,set.stats])));
  let out,records=set.events;
- if(!set.live&&!records?.some(e=>e.kind==='nexus')&&['event-v2','event-v3','event-v4','event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20',SIMULATION_MODEL].includes(set.simulationReplay?.model)){
+ if(!set.live&&!records?.some(e=>e.kind==='nexus')&&['event-v2','event-v3','event-v4','event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20','event-v21',SIMULATION_MODEL].includes(set.simulationReplay?.model)){
   const replay=replayMatch({...set.simulationReplay,blue:set.blue,red:set.red,number:set.number,roster:set.stats,teamNames});
   if(replay.winner===set.winner&&replay.duration===set.duration&&JSON.stringify(replay.stats)===JSON.stringify(set.stats))records=replay.events;
  }
@@ -115,13 +115,25 @@ export function buildTimeline(set,{teamNames={},playerNames={},champions={}}={})
     const laneTarget=laneActorTarget(scene,{...p,side,involved:involvedHere,alreadyDead:stillDead});
     if(laneTarget)target=laneTarget;
    }
+   if(scene.roams){
+    const trip=scene.roams[p.team];
+    if(trip&&stat?.player===trip.player){
+     const area=trip.lane==='jungle'?(side==='blue'?[265,138]:[141,245]):POI[trip.lane];
+     target=[area[0]-direction*26,area[1]+direction*18];
+     if(scene.kind==='support-roam')via=[[side==='blue'?400:437,side==='blue'?453:380],[350,350]];
+    }else if(trip&&stat?.player===trip.jungle&&(scene.kind.startsWith('support-roam')||!involvedHere)){
+     const area=trip.lane==='jungle'?(side==='blue'?[265,138]:[141,245]):POI[trip.lane];
+     target=[area[0]+direction*23,area[1]-direction*6];
+    }
+    if(scene.kind==='support-roam-return'&&scene.team===p.team&&p.role==='SUP')target=baseLane;
+   }
    if(stillDead){target=[...home];via=[];}
    target=target.map(v=>clamp(v,30,570));const dies=killed.has(stat?.player);
    const actor={id:stat?.player??key,champion:p.champion,team:p.team,side,role:p.role,from:[...from],to:[...target],path:[from,...via,target],deathUntil:scene.kills.find(k=>k.victim===stat?.player)?.respawnAtSecond??deathUntil[stat?.player]??0,dead:dies||stillDead,alreadyDead:stillDead,respawn,hpFrom:stillDead?0:respawn?80:100,hpTo:dies||stillDead?0:peaceful?100:involvedHere?50+Math.floor(rng()*45):100,involved:involvedHere};
    if(health){actor.hpFrom=stillDead?0:respawn?100:recentHealth[actor.id]??100;actor.hpTo=health[actor.id]??actor.hpTo;}
    positions[key]=target;return actor;
   });
-  if(set.simulationVersion>=15){
+  if(set.simulationVersion>=15&&!Object.keys(scene.roams??{}).length){
    const lane=buildLanePlayback(scene,{champions,patch:set.patch,previousHealth:earlyHealth});
    if(lane){
     scene.lanePlayback=lane;

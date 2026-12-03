@@ -1,5 +1,5 @@
-import {simulateMatch as simulateMatchV2} from './match-sim-v2.js?v=39e359545a84';
-import {compositionMatchup} from './composition-v3.js?v=39e359545a84';
+import {simulateMatch as simulateMatchV2} from './match-sim-v2.js?v=84201acec732';
+import {compositionMatchup} from './composition-v3.js?v=84201acec732';
 // Event-by-event simulation. No winner is chosen before the fights are played.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sigmoid=x=>1/(1+Math.exp(-x));

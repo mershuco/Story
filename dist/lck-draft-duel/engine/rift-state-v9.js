@@ -1,8 +1,8 @@
-import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=39e359545a84';
+import {claimObjectiveBounty,bountySnapshot} from './objective-bounties.js?v=84201acec732';
 // Persistent structures, player economy and vision. Numerical coefficients are
 // game estimates; damage is resolved per scene, not with LoL's server combat.
-import {phaseStrength} from './champion-combat.js?v=39e359545a84';
-import {buffCoverage,structurePressure} from './objective-effects-v9.js?v=39e359545a84';
+import {phaseStrength} from './champion-combat.js?v=84201acec732';
+import {buffCoverage,structurePressure} from './objective-effects-v9.js?v=84201acec732';
 export const LANES=['top','mid','bot'];
 export const ZONES=['blueTop','blueBot','redTop','redBot','riverTop','riverBot'];
 export const TOWER_HP=[2700,3200,3600];

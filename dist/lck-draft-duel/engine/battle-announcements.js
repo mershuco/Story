@@ -1,4 +1,4 @@
-import {DRAKES} from './objective-effects.js?v=39e359545a84';
+import {DRAKES} from './objective-effects.js?v=84201acec732';
 
 const MULTI=['','', '더블킬!', '트리플킬!', '쿼드라킬!', '펜타킬!'];
 const MONSTERS={baron:'내셔 남작',elder:'장로 드래곤',herald:'협곡의 전령',grubs:'공허 유충'};

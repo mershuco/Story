@@ -1,13 +1,15 @@
-import {draftCounterThreat} from './draft-matchups.js?v=39e359545a84';
-import {draftMetaEvent} from './draft-meta.js?v=39e359545a84';
-import {buildAutoDraftMeta} from './auto-draft-meta.js?v=39e359545a84';
-import {championSynergy,synergyKey} from './champion-synergy.js?v=39e359545a84';
-import {start2026Cup,begin2026International,advance2026Phase,groupPoints,migrate2026SecondHalf} from './rules2026.js?v=39e359545a84';
-import {simulateMatch,SIMULATION_MODEL,battleProbability,createMatchState,advanceMatch,matchOutcome,objectivePreview,upgradeMatchState} from './match-sim.js?v=39e359545a84';
-import {forcedObjective} from './objective-play.js?v=39e359545a84';
-import {PLAYER_LANE_STYLE} from './lane-calibration-2026.js?v=39e359545a84';
-export {championCombatProfile,championCombat,combatLabels,phaseStrength,fightStage} from './champion-combat.js?v=39e359545a84';
-import {compositionProfile,compositionMatchup,compositionLabels} from './composition.js?v=39e359545a84';
+import {draftCounterThreat} from './draft-matchups.js?v=84201acec732';
+import {buildRoamingInput,offMetaCarry,roamDraftIntent,roamingStage,roamingSupport,supportProfile} from './support-roaming.js?v=84201acec732';
+import {championLaneCounter} from './lane-counters.js?v=84201acec732';
+import {draftMetaEvent} from './draft-meta.js?v=84201acec732';
+import {buildAutoDraftMeta} from './auto-draft-meta.js?v=84201acec732';
+import {championSynergy,synergyKey} from './champion-synergy.js?v=84201acec732';
+import {start2026Cup,begin2026International,advance2026Phase,groupPoints,migrate2026SecondHalf} from './rules2026.js?v=84201acec732';
+import {simulateMatch,SIMULATION_MODEL,battleProbability,matchRandom,createMatchState,advanceMatch,matchOutcome,objectivePreview,upgradeMatchState} from './match-sim.js?v=84201acec732';
+import {forcedObjective} from './objective-play.js?v=84201acec732';
+import {PLAYER_LANE_STYLE} from './lane-calibration-2026.js?v=84201acec732';
+export {championCombatProfile,championCombat,combatLabels,phaseStrength,fightStage} from './champion-combat.js?v=84201acec732';
+import {compositionProfile,compositionMatchup,compositionLabels} from './composition.js?v=84201acec732';
 export const ROLES = ['TOP','JGL','MID','BOT','SUP'];
 export const ROLE_NAMES = {TOP:'탑',JGL:'정글',MID:'미드',BOT:'원딜',SUP:'서포터'};
 export const PROGRAMS = {balanced:'균형 훈련',mechanics:'개인 기량',champion:'챔피언 집중',scrim:'팀 스크림',rest:'휴식'};
@@ -43,6 +45,8 @@ export function patchAt(date,competition='') {
  if(DB?.season?.startYear===2026){
   if(competition==='WORLDS')return '16.20.1';
   if(competition==='FST')return DB.season.eventPatches?.FST??'16.5.1';
+  if(competition==='EWC')return '16.13.1';
+  if(competition==='KESPA')return date.slice(5)>='08-17'?'16.16.1':date.slice(5)>='08-03'?'16.15.1':'16.14.1';
   if(competition==='MSI')return DB.season.eventPatches?.MSI??'16.13.1';
   if(competition&&DB.season.competitivePatches?.length)return DB.season.competitivePatches.filter(p=>p.from<=date.slice(5)).at(-1)?.version??'16.1.1';
   const md=date.slice(5),dates=DB.season.patchDates;
@@ -298,7 +302,7 @@ function matchPools(s,left,right){let result;function walk(index,remaining,pairs
 export function drawMsi(s,pools){const permutations=a=>a.length===1?[a]:a.flatMap((x,i)=>permutations(a.filter((_,j)=>j!==i)).map(p=>[x,...p]));for(const p2 of permutations(pools[1]))for(const p4 of permutations(pools[3]))for(const p3 of permutations(pools[2])){const pairs=[[pools[0][0],p4[0]],[p2[0],p3[0]],[pools[0][1],p4[1]],[p2[1],p3[1]]];if([pairs.slice(0,2),pairs.slice(2)].every(half=>new Set(half.flat().map(id=>team(s,id).region)).size===4))return pairs;}throw Error('MSI 지역 분리 브래킷을 생성하지 못했습니다.');}
 export function award(s,name,id,prize) {s.trophies.push({year:s.year,name,team:id});const t=team(s,id);t.budget+=prize;if(id===s.myTeam){s.ledger.unshift({date:s.date,amount:prize,category:'우승 상금',description:name});t.fan+=20000;}news(s,`${name} 우승`,`${t.name}이 트로피를 차지했습니다.`);}
 export function nextSeason(s) {if(!s.seasonComplete)throw Error('시즌이 끝나지 않았습니다.');processTrades(s);s.year++;s.date=`${s.year}-${DB.season?.startDate.slice(5)??"01-03"}`;s.phase={key:'PRESEASON',title:'프리시즌'};s.seasonComplete=false;s.activeDraft=null;s.international={};s.regular12=null;s.legend=null;s.rise=null;s.seeds=null;for(const p of Object.values(s.players)){p.fatigue=5;p.morale=75;if(p.owner!==s.myTeam)p.contractEnd=s.year;}news(s,'새 시즌',`${s.year} 시즌. 기본 버전은 ${DB.season?.startYear??2022} 패치 자료와 ${DB.season?.competitionFormat??2025} 대회 틀을 반복합니다. 계약 만료 주전을 확인하세요.`);}
-export function scheduled(s) {return s.matches.filter(m=>m.status==='scheduled').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));}
+export function scheduled(s) {return s.matches.filter(m=>m.status==='scheduled'&&!m.metaPatch).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));}
 export function nextOwnMatch(s) {return scheduled(s).find(m=>m.teams.includes(s.myTeam));}
 export function todayOwnMatch(s) {return scheduled(s).find(m=>m.date<=s.date&&m.teams.includes(s.myTeam));}
 export function advanceDays(s,n=1,autoMatches=false) {
@@ -326,21 +330,43 @@ function firstSelection(s,m,choice){
  const firstPickTeam=first.category==='pick'?(first.value==='first'?plan.rights:plan.other):(responseValue==='first'?plan.other:plan.rights);
  return {blue,red:m.teams.find(id=>id!==blue),firstPickSide:firstPickTeam===blue?'blue':'red',firstSelection:{rights:plan.rights,...first,responseCategory,responseValue,responseTeam:plan.other}};
 }
+export function metaScrimOptions(){
+ if(!DB.roamingTuning)return [];
+ const events={EWC:'EWC 본선',KESPA:'KeSPA Cup'};
+ const options=new Map();
+ for(const g of DB.draftMeta.records){
+  if(!events[g.event])continue;
+  options.set(g.event+':'+g.patch,{id:g.event+':'+g.patch,event:g.event,patch:g.patch,date:g.date.slice(0,10),
+   label:events[g.event]+' · '+patchLabel(g.patch)});
+ }
+ return [...options.values()];
+}
+export function createMetaScrim(s,presetId,opponent){
+ if(s.activeDraft||s.activeMatch)throw Error('진행 중인 경기나 밴픽을 먼저 마쳐 주세요.');
+ const preset=metaScrimOptions().find(p=>p.id===presetId),club=team(s,opponent);
+ if(!preset||!club||opponent===s.myTeam||lineup(s,opponent).length!==5)throw Error('메타와 상대 구단을 확인해 주세요.');
+ const pending=s.matches.find(m=>m.metaPatch===preset.patch&&m.competition===preset.event&&m.status==='scheduled'&&m.teams[1]===opponent&&m.date===s.date);
+ if(pending)return pending;
+ const m={id:`${s.year}-META-${s.nextMatchId++}`,teams:[s.myTeam,opponent],date:s.date,
+  phase:preset.event,competition:preset.event,metaPatch:preset.patch,metaDate:preset.date,
+  round:'메타 실전 스크림',bestOf:1,sets:[],score:[0,0],status:'scheduled',exhibition:true};
+ s.matches.push(m);return m;
+}
 export function newDraft(s,m,preferredSide='blue') {
  const last=m.sets.at(-1);const rights=m.relay?m.firstSelectionRights:last?last.loser:(m.firstSelectionRights??m.teams[0]);const blue=(rights===s.myTeam&&preferredSide==='red')?m.teams.find(id=>id!==rights):rights;
- return {matchId:m.id,competition:m.competition,matchPhase:m.phase??s.phase?.key,set:m.sets.length+1,blue,red:m.teams.find(id=>id!==blue),...(DB.season?.competitionFormat===2026?firstSelection(s,m,preferredSide):{}),rights,step:0,phase:"selection",assignment:{remaining:60,paused:false,expired:false,confirmed:false},bans:{blue:[],red:[]},picks:{blue:[],red:[]},history:[],used:[...new Set(m.sets.flatMap(z=>z.picks.map(p=>p.champion)))],patch:patchAt(s.date,m.competition)};
+ return {matchId:m.id,...(DB.roamingTuning?{strategySeed:s.rng}:{}),competition:m.competition,matchPhase:m.phase??s.phase?.key,set:m.sets.length+1,blue,red:m.teams.find(id=>id!==blue),...(DB.season?.competitionFormat===2026?firstSelection(s,m,preferredSide):{}),rights,step:0,phase:"selection",assignment:{remaining:60,paused:false,expired:false,confirmed:false},bans:{blue:[],red:[]},picks:{blue:[],red:[]},history:[],used:[...new Set(m.sets.flatMap(z=>z.picks.map(p=>p.champion)))],patch:m.metaPatch??patchAt(s.date,m.competition),...(m.metaDate?{metaDate:m.metaDate}:{})};
 }
-function competitivelyAvailable(s,c,patch){
+function competitivelyAvailable(s,c,patch,date=s.date){
  if(!c.available[patch])return false;if(DB.season?.competitionFormat!==2026)return true;
  const debut=Object.keys(c.available).find(v=>c.available[v]),minor=Number(debut?.split('.')[1]);
- return minor<=1||Number(patchAt(s.date).split('.')[1])>minor;
+ return minor<=1||Number(patchAt(date).split('.')[1])>minor;
 }
 export function draftUnavailableReason(s,d,id){
  if(d.used.includes(id))return '이전 세트 소진';
  if([...d.bans.blue,...d.bans.red,...d.picks.blue.map(p=>p.champion),...d.picks.red.map(p=>p.champion)].includes(id))return '밴·선택 완료';
- return competitivelyAvailable(s,DB.champMap[id],d.patch)?'':'신규 챔피언 대회 유예';
+ return competitivelyAvailable(s,DB.champMap[id],d.patch,d.metaDate)?'':'신규 챔피언 대회 유예';
 }
-export function legalChampions(s,d) {const unavailable=new Set([...d.used,...d.bans.blue,...d.bans.red,...d.picks.blue.map(p=>p.champion),...d.picks.red.map(p=>p.champion)]);return DB.champions.filter(c=>competitivelyAvailable(s,c,d.patch)&&!unavailable.has(c.id));}
+export function legalChampions(s,d) {const unavailable=new Set([...d.used,...d.bans.blue,...d.bans.red,...d.picks.blue.map(p=>p.champion),...d.picks.red.map(p=>p.champion)]);return DB.champions.filter(c=>competitivelyAvailable(s,c,d.patch,d.metaDate)&&!unavailable.has(c.id));}
 export const draftActions=d=>ACTIONS.map(([side,kind])=>[d.firstPickSide==='red'?(side==='blue'?'red':'blue'):side,kind]);
 export function draftTurn(d) {if(d.step>=ACTIONS.length)return null;const [side,kind]=draftActions(d)[d.step];return{side,kind,team:d[side]};}
 export function draftAction(s,d,championId) {
@@ -355,8 +381,9 @@ function autoDraftMeta(s,d) {
  const match=d.competition?d:s.matches.find(m=>m.id===d.matchId);
  const event=draftMetaEvent(match?.competition,match?.matchPhase??match?.phase??s.phase?.key,s.date);
  if(!event)return null;
- const key=event+':'+d.patch;
- if(!autoDraftMetaCache.has(key))autoDraftMetaCache.set(key,buildAutoDraftMeta(DB.draftMeta.records,event,d.patch));
+ const stage=DB.roamingTuning?roamingStage(event,match?.matchPhase??match?.phase):null;
+ const key=event+':'+d.patch+':'+(stage??'');
+ if(!autoDraftMetaCache.has(key))autoDraftMetaCache.set(key,buildAutoDraftMeta(DB.draftMeta.records,event,d.patch,stage));
  return autoDraftMetaCache.get(key);
 }
 const listedDraftRoles=(d,c)=>d.competition==='DUEL'&&d.matchPhase&&d.matchPhase!=='DUEL'?c.baseRoles??c.roles:c.roles;
@@ -370,7 +397,13 @@ function draftRoleScorer(s,d,teamId,meta=autoDraftMeta(s,d)) {
  const players=Object.fromEntries(ROLES.map(role=>[role,s.players[team(s,teamId).lineup[role]]]));
  const fallback=meta?null:new Map(metaFor(s).champions.map(c=>[c.id,c.presence]));
  const cache=new Map(),seasonDay=s.date.slice(5,10);
- return (id,role)=>{
+ const tuning=DB.roamingTuning,roll=tag=>{
+  const signature=`${d.matchId}:${d.set}:${teamId}:${d.strategySeed??s.rng}:${tag}`;
+  const seed=[...signature].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261);
+  return matchRandom(seed>>>0)();
+ };
+ const intent=roamDraftIntent(tuning,meta,d.patch,[roll('carry'),roll('support')],id=>mastery(s,players.BOT?.id,id));
+ const fit=(id,role)=>{
   const key=id+':'+role;
   if(cache.has(key))return cache.get(key);
   const champion=DB.champMap[id],player=players[role],comfort=mastery(s,player?.id,id),listed=listedDraftRoles(d,champion).includes(role);
@@ -391,16 +424,27 @@ function draftRoleScorer(s,d,teamId,meta=autoDraftMeta(s,d)) {
    else if(joker)basis=19;
    else if(observed)basis=18;
    const usage=40*Math.sqrt(rolePicks/meta.weightedGames);
+   let metaStyle=0;
+   if(intent&&current>0&&draftTurn(d)?.kind!=='ban'){
+    if(role==='BOT'&&offMetaCarry(tuning,id))metaStyle=intent.mage?37+22*intent.bias:-18;
+    if(role==='SUP'&&roamingSupport(tuning,id)){
+     const kit=supportProfile(tuning,id),form=(PLAYER_LANE_STYLE[player?.id]?.SUP?.[0]??0),coach=team(s,teamId).synergy??55;
+     metaStyle=intent.roam?3+7*kit.roam+form*2+(coach-55)*.07:-3;
+     if(id==='Camille'&&Number(d.patch.split('.')[1])>=16)metaStyle-=4;
+    }
+   }
    const presence=(meta.priority.get(id)??0)*18*meta.openingGames/(meta.openingGames+8);
    const pressure=rolePicks?presence*Math.sqrt(rolePicks/totalPicks)*rolePicks/(rolePicks+1):0;
    const setFit=Math.min(3,(observed?.bySet[d.set]??0)*.65);
    const masteryBonus=(comfort-48)*(observed||joker ? .18 : .07);
    const jokerBonus=joker?Math.min(7,(comfort-76)*.25+Math.min(3,playerPicks)):0;
-   result={score:basis+usage+pressure+setFit+masteryBonus+jokerBonus,viable:!!observed||joker||listed&&!totalPicks};
+   result={score:basis+usage+pressure+setFit+masteryBonus+jokerBonus+metaStyle,viable:!!observed||joker||listed&&!totalPicks};
   }
   cache.set(key,result);
   return result;
  };
+ fit.intent=intent;
+ return fit;
 }
 // All possible role matchings remain open during selection. The coach can prefer a
 // lane without reserving it; only post-draft assignment writes a role to a pick.
@@ -436,7 +480,11 @@ function bottomDuoPlans(picks,available,meta,fit,preserve=false) {
   const current=ids.every((id,i)=>meta.roles.get(id+':'+bottomRoles[i])?.primary>0);
   plans.push({duo,missing,states,freeRoles,rest,current});
  }
- return plans;
+ if(!fit.intent)return plans;
+ const preferred=plans.filter(({duo})=>duo.patchGames>0&&offMetaCarry(DB.roamingTuning,duo.bot)===fit.intent.mage);
+ if(!preferred.length)return plans;
+ const support=preferred.filter(({duo})=>roamingSupport(DB.roamingTuning,duo.support)===fit.intent.roam);
+ return support.length?support:preferred;
 }
 function preferBottomDuos(rows,own,meta,fit,nextPickIsOurs) {
  const plans=bottomDuoPlans(own,new Set(rows.map(row=>row.champion)),meta,fit);
@@ -449,7 +497,8 @@ function preferBottomDuos(rows,own,meta,fit,nextPickIsOurs) {
    const advances=missing.includes(row.champion);
    if(!advances&&!(mask&freeRoles))continue;
    // Preserve an already complete duo before starting another one.
-   const priority=(duo.skill?4:0)+2*Number(!missing.length)+Number(current);
+   const contextual=DB.roamingTuning&&duo.patchGames>0&&offMetaCarry(DB.roamingTuning,duo.bot)&&roamingSupport(DB.roamingTuning,duo.support);
+   const priority=(duo.skill||contextual?4:0)+2*Number(!missing.length)+Number(current);
    const strength=advances?Math.min(8,duo.patchGames+duo.games*.25)+(duo.skill?.strength??0)*12:0;
    const progress=advances?(missing.length===1?28:12+(nextPickIsOurs?7:0)):0;
    if(priority>tier||priority===tier&&progress+strength>bonus){
@@ -467,6 +516,12 @@ export function recommendations(s,d,limit=3) {
  const meta=autoDraftMeta(s,d),fit=draftRoleScorer(s,d,targetTeam,meta),score=(id,r)=>fit(id,r).score;
  const states=matchingStates(own,score),baseline=Math.max(...[...states.values()].map(x=>x.score));
  const needsEngage=!own.some(x=>DB.champMap[x.champion].features.engage);
+ const tuning=DB.roamingTuning,otherSide=side==='blue'?'red':'blue';
+ const opposite=d.picks[otherSide].flatMap(p=>{
+  const role=p.role??ROLES.slice().sort((a,b)=>(meta?.roles.get(p.champion+':'+b)?.weighted??0)-(meta?.roles.get(p.champion+':'+a)?.weighted??0))[0];
+  return meta?.roles.has(p.champion+':'+role)?[{...p,role}]:[];
+ });
+ const draftMagic=own.length?own.reduce((sum,p)=>sum+(DB.champMap[p.champion].features.ap?.8:.15),0)/own.length:.45;
  const needsMagic=!own.some(x=>DB.champMap[x.champion].features.ap);
  let rows=legalChampions(s,d).map(c=>{
   let best=-Infinity,role='MID';
@@ -478,6 +533,12 @@ export function recommendations(s,d,limit=3) {
   // Composition advice adds variety without making the suggested lane binding.
   if(needsEngage&&c.features.engage)best+=5;
   if(meta){
+   if(tuning&&turn.kind==='pick'){
+    const counter=Math.max(0,...opposite.map(p=>championLaneCounter({champion:c.id,role},p)));
+    const lane=c.features.ap?.8:.15;
+    const balance=draftMagic;
+    best+=counter*3+(own.length>=2?(.45-balance)*(lane-.45)*9:0);
+   }
    if(needsMagic&&c.features.ap&&role==='MID')best+=3;
    const combo=Math.max(0,...own.map(p=>{const key=synergyKey(c.id,p.champion);return meta.pairs.has(key)?championSynergy(key)?.strength??0:0;}));
    best+=combo*4;
@@ -587,7 +648,8 @@ export function autoAssignDraft(s,d,side=null,preserve=true) {
   for(const {duo,states,rest} of plans){
    const state=states.get(fullRoleMask);
    if(!state)continue;
-   const tier=Number(!!duo.skill);
+   const contextual=DB.roamingTuning&&duo.patchGames>0&&offMetaCarry(DB.roamingTuning,duo.bot)&&roamingSupport(DB.roamingTuning,duo.support);
+   const tier=Number(!!duo.skill||!!contextual);
    const value=state.score+score(duo.bot,'BOT')+score(duo.support,'SUP');
    if(tier<priority||tier===priority&&value<=bestScore)continue;
    priority=tier;bestScore=value;
@@ -633,7 +695,13 @@ function matchInput(s,m,d,model=SIMULATION_MODEL) {
   return [player,{rating:p.ovr-(p.fatigue??0)*.045+(p.morale-70)*.018-(roleFits(pick)?0:8),
    mastery:mastery(s,player,pick.champion),activity,csDiff}];
  }));
- const simulationReplay={smiteSkills:[jungleSkill('blue'),jungleSkill('red')],objectiveEra:DB.season?.startYear??2022,model,patch:d.patch,seed:s.rng,bluePower:bp,redPower:rp,playerProfiles,
+ const roaming=DB.roamingTuning&&model==='event-v22'?buildRoamingInput(DB.roamingTuning,d.patch,meta,picks,[d.blue,d.red],
+  Object.fromEntries([d.blue,d.red].map(id=>{
+   const club=team(s,id);
+   const adaptation=clamp(.5+(club.synergy-55)*.005+(club.coach-1)*.035+(club.facility-1)*.018,0,1);
+   return [id,adaptation];
+  }))):null;
+ const simulationReplay={...(roaming?{roaming}:{}),smiteSkills:[jungleSkill('blue'),jungleSkill('red')],objectiveEra:DB.season?.startYear??2022,model,patch:d.patch,seed:s.rng,bluePower:bp,redPower:rp,playerProfiles,
   teamStrengthBlue:power(s,d.blue),teamStrengthRed:power(s,d.red),
   compositionBlue:compositionProfile(d.picks.blue,DB.champMap),compositionRed:compositionProfile(d.picks.red,DB.champMap),
   scaleBlue:d.picks.blue.filter(p=>DB.champMap[p.champion].features.scale).length,
@@ -692,6 +760,6 @@ export function simulateSeries(s,m) {for(let guard=0;guard<5&&m.status!=='done';
 export function autoOwnSeries(s,matchId) {if(s.activeMatch){if(s.activeMatch.matchId!==matchId)throw Error('진행 중인 다른 경기를 먼저 마쳐 주세요.');advanceOwnMatch(s,'auto',true);}const m=s.matches.find(m=>m.id===matchId);if(!m||!m.teams.includes(s.myTeam)||m.date>s.date)throw Error('진행할 수 없는 경기입니다.');if(s.activeDraft){completeDraft(s,s.activeDraft);autoAssignDraft(s,s.activeDraft);confirmDraftAssignments(s.activeDraft);commitOwnDraft(s);}simulateSeries(s,m);s.viewing={matchId:m.id,setIndex:m.sets.length-1};return m;}
 // Completed modern logs are reproducible from seed + recorded decisions. Keep live
 // prefixes intact; never mutate the in-memory match while writing a save.
-export function serializeSave(s){return JSON.stringify(s,function(key,value){return key==='events'&&['event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20',SIMULATION_MODEL].includes(this.simulationReplay?.model)?[]:value;});}
+export function serializeSave(s){return JSON.stringify(s,function(key,value){return key==='events'&&['event-v5','event-v6','event-v7','event-v8','event-v9','event-v10','event-v11','event-v12','event-v13','event-v14','event-v15','event-v16','event-v17','event-v18','event-v19','event-v20','event-v21',SIMULATION_MODEL].includes(this.simulationReplay?.model)?[]:value;});}
 
 export function migrateSeasonFormat(s){return DB.season?.competitionFormat===2026?migrate2026SecondHalf(s):false;}

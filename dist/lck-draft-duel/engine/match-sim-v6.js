@@ -1,9 +1,9 @@
-import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=39e359545a84';
-import {compositionMatchup} from './composition-v5.js?v=39e359545a84';
-import {phaseStrength} from './champion-combat.js?v=39e359545a84';
-import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives-v5.js?v=39e359545a84';
-import * as legacyV5 from './match-sim-v5.js?v=39e359545a84';
-import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buffCoverage,objectivePower,structurePressure,objectiveSnapshot,DRAKES} from './objective-effects-v6.js?v=39e359545a84';
+import {replayMatch as replayArchived,goldInfluence,battleFactors,battleProbability,matchRandom} from './match-sim-v4.js?v=84201acec732';
+import {compositionMatchup} from './composition-v5.js?v=84201acec732';
+import {phaseStrength} from './champion-combat.js?v=84201acec732';
+import {macroProfile,objectiveChances,automaticObjectiveDecision,OBJECTIVE_NAMES} from './macro-objectives-v5.js?v=84201acec732';
+import * as legacyV5 from './match-sim-v5.js?v=84201acec732';
+import {initializeObjectives,takeDragon,grantTemporaryBuff,loseBuffsOnDeath,buffCoverage,objectivePower,structurePressure,objectiveSnapshot,DRAKES} from './objective-effects-v6.js?v=84201acec732';
 export {goldInfluence,battleFactors,battleProbability,matchRandom};
 export const SIMULATION_MODEL='event-v6';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

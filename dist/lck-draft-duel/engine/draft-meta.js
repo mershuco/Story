@@ -5,15 +5,21 @@ export const DUEL_META_PRESETS=[
  {id:'spring',label:'1–2라운드 · 로투엠',events:['LCK_REG12','LCK_ROAD']},
  {id:'msi',label:'MSI',events:['MSI']},
  {id:'summer',label:'3–4라운드 · 플옵',events:['LCK_REG34','LCK_PLAYOFFS']},
+ {id:'ewc',label:'Esports World Cup · 26.13',events:['EWC']},
+ {id:'kespa-14',label:'KeSPA Cup · 26.14',events:['KESPA'],patch:'16.14.1'},
+ {id:'kespa-15',label:'KeSPA Cup · 26.15',events:['KESPA'],patch:'16.15.1'},
+ {id:'kespa-16',label:'KeSPA Cup · 26.16',events:['KESPA'],patch:'16.16.1'},
  {id:'worlds',label:'월즈',events:['WORLDS']},
 ];
 export function draftMetaRecords(records,event){
- if(event==='SEASON_ALL')return records;
- const events=DUEL_META_PRESETS.find(preset=>preset.id===event)?.events??[event];
- return records.filter(game=>events.includes(game.event));
+ if(event==='SEASON_ALL')return records.filter(game=>!['EWC','KESPA'].includes(game.event));
+ const preset=DUEL_META_PRESETS.find(preset=>preset.id===event);
+ const events=preset?.events??[event];
+ return records.filter(game=>events.includes(game.event)&&(!preset?.patch||game.patch===preset.patch));
 }
 export function draftMetaEvent(competition,phase='',date='2026-01-01'){
  if(competition==='DUEL'||competition==='1대1')return DUEL_META_PRESETS.find(preset=>preset.id===phase)?.id??'SEASON_ALL';
+ if(['EWC','KESPA'].includes(competition))return competition;
  if(competition==='CUP')return 'LCK_CUP';
  if(competition==='REGULAR'&&phase==='REG12')return 'LCK_REG12';
  if(competition==='REGULAR')return ['REG34','REG35','REG345'].includes(phase)||date.slice(5)>='07-01'?'LCK_REG34':'LCK_REG12';
@@ -21,7 +27,7 @@ export function draftMetaEvent(competition,phase='',date='2026-01-01'){
  if(['SEASON_PI','SEASON_PO','PLAYOFFS'].includes(competition))return 'LCK_PLAYOFFS';
  return ['FST','MSI','WORLDS'].includes(competition)?competition:null;
 }
-const LABELS={SEASON_ALL:'2026 전체 시즌',LCK_CUP:'LCK CUP',FST:'First Stand',LCK_REG12:'LCK 정규 1·2R',LCK_ROAD:'Road to MSI',LCK_REG34:'LCK 정규 3~5R',LCK_PLAYOFFS:'LCK 플레이인·플레이오프',MSI:'MSI',WORLDS:'월즈'};
+const LABELS={SEASON_ALL:'2026 전체 시즌',EWC:'Esports World Cup',KESPA:'KeSPA Cup',LCK_CUP:'LCK CUP',FST:'First Stand',LCK_REG12:'LCK 정규 1·2R',LCK_ROAD:'Road to MSI',LCK_REG34:'LCK 정규 3~5R',LCK_PLAYOFFS:'LCK 플레이인·플레이오프',MSI:'MSI',WORLDS:'월즈'};
 export function draftMetaView(data,{date,competition,phase,patch,mode='event'}){
  if(data.season?.startYear!==2026)return null;
  const event=draftMetaEvent(competition,phase,date),referenceDate='2026-'+date.slice(5)+'T00:00:00';

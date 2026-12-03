@@ -1,4 +1,4 @@
-import {DRAKES} from './objective-effects.js?v=39e359545a84';
+import {DRAKES} from './objective-effects.js?v=84201acec732';
 const timer=n=>`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 // Spawn/cooldown display uses only events already revealed by the viewer.
 export function minimapObjectives(timeline,index,progress,second){

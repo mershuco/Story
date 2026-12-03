@@ -1,7 +1,8 @@
-import {championCombatProfile, phaseStrength} from './champion-combat.js?v=39e359545a84';
-import {activeChampionSynergies} from './champion-synergy.js?v=39e359545a84';
-import {use2026Balance} from './match-balance.js?v=39e359545a84';
-import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=39e359545a84';
+import {championCombatProfile, phaseStrength} from './champion-combat.js?v=84201acec732';
+import {activeChampionSynergies} from './champion-synergy.js?v=84201acec732';
+import {roamingEnabled,activeRoam,roamingParticipants,marksmanResistanceEdge} from './support-roaming.js?v=84201acec732';
+import {use2026Balance} from './match-balance.js?v=84201acec732';
+import {LANE_ROLES, laneCounterEdge} from './lane-counters.js?v=84201acec732';
 export {LANE_ROLES};
 
 export const LANING_END = 15;
@@ -32,7 +33,12 @@ export function lanePressure(s, lane) {
   const weight = p.role === 'SUP' ? .39 : lane === 'bot' ? .61 : 1;
   return total + pressure(s, p) * weight;
  }, 0);
- return rating(s.teams[0]) - rating(s.teams[1]);
+ let gap=rating(s.teams[0])-rating(s.teams[1]);
+ if(lane==='bot'&&roamingEnabled(s)){
+  const lost=id=>activeRoam(s,id)?4+8*activeRoam(s,id).risk:0;
+  gap+=lost(s.teams[1])-lost(s.teams[0])+marksmanResistanceEdge(s)*130;
+ }
+ return gap;
 }
 
 export function laningFarmRate(s, p, from) {
@@ -79,6 +85,7 @@ export function localFightChance(s, lane, participants, attacker = null) {
 function entriesForLane(s, lane) {
  const [blue, red] = s.teams, roles = LANE_ROLES[lane];
  const participants = Object.fromEntries(s.teams.map(id => [id, s.stats.filter(p => p.team === id && roles.includes(p.role) && alive(s, p))]));
+ if(roamingEnabled(s)&&lane==='bot')for(const id of s.teams)participants[id]=roamingParticipants(s,participants[id],lane,s.clock);
  if (s.teams.some(id => participants[id].length !== roles.length)) return [];
  const players = [...participants[blue], ...participants[red]];
  const activity = players.reduce((n, p) => n + (profile(s, p).activity ?? 0), 0) / players.length;
@@ -99,7 +106,7 @@ function entriesForLane(s, lane) {
  }));
  for (const id of s.teams) {
   const jungle = s.stats.find(p => p.team === id && p.role === 'JGL');
-  if (!jungle || !alive(s, jungle)) continue;
+  if(!jungle||!alive(s,jungle)||roamingEnabled(s)&&!roamingParticipants(s,[jungle],lane,s.clock).length)continue;
   const style = profile(s, jungle), kit = championCombatProfile(jungle.champion);
   const activity = clamp(1 + (style.activity ?? 0) * .3 + (kit.pick - 3) * .14
    + (phaseStrength(jungle.champion, s.clock) - 3) * .16, .55, 1.8);
@@ -128,12 +135,15 @@ export function laneEvent(s, elapsed, rng) {
 
 export function dragonLaneControl(s) {
  const [blue, red] = s.teams;
- const available = id => s.stats.some(p => p.team === id && p.role === 'JGL' && alive(s, p));
+ const available=id=>s.stats.some(p=>p.team===id&&p.role==='JGL'&&alive(s,p)&&(!roamingEnabled(s)||roamingParticipants(s,[p],'dragon',s.clock).length));
  const bot = id => s.stats.find(p => p.team === id && p.role === 'BOT');
  const lane = lanePressure(s, 'bot') + .3 * lanePressure(s, 'mid');
  const gold = (bot(blue)?.gold ?? 0) - (bot(red)?.gold ?? 0);
  const cs = (bot(blue)?.cs ?? 0) - (bot(red)?.cs ?? 0);
- const botAvailable = id => s.stats.filter(p => p.team === id && LANE_ROLES.bot.includes(p.role) && alive(s, p)).length;
+ const botAvailable=id=>{
+  const players=s.stats.filter(p=>p.team===id&&LANE_ROLES.bot.includes(p.role)&&alive(s,p));
+  return roamingEnabled(s)?roamingParticipants(s,players,'dragon',s.clock).length:players.length;
+ };
  const map = lane * .055 + gold * .00032 + cs * .012 + (botAvailable(blue) - botAvailable(red)) * .7;
  const blueReady = available(blue), redReady = available(red);
  const blueChance = blueReady && redReady ? clamp(logistic(map), .12, .88) : Number(blueReady);

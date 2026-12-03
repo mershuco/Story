@@ -1,4 +1,4 @@
-import {VSCHAMP_LANE_DATA} from './vschamp-lane-data.js?v=39e359545a84';
+import {VSCHAMP_LANE_DATA} from './vschamp-lane-data.js?v=84201acec732';
 
 export const LANE_ROLES = {top: ['TOP'], mid: ['MID'], bot: ['BOT', 'SUP']};
 const GRADE = [0, .52, 1];

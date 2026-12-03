@@ -1,9 +1,9 @@
-import * as E from './engine/engine.js?v=39e359545a84';
-import {draftMarkup} from './engine/broadcast.js?v=39e359545a84';
-import {SIMULATION_MODEL} from './engine/match-sim.js?v=39e359545a84';
-import {mountMatch} from './game.js?v=39e359545a84';
-import {duelMatch,duelMeta,duelState,matchupDraft} from './model.js?v=39e359545a84';
-import {badge,button,championImage,esc,playerName,sheet,teamIcon,teamName} from './ui.js?v=39e359545a84';
+import * as E from './engine/engine.js?v=84201acec732';
+import {draftMarkup} from './engine/broadcast.js?v=84201acec732';
+import {SIMULATION_MODEL} from './engine/match-sim.js?v=84201acec732';
+import {mountMatch} from './game.js?v=84201acec732';
+import {duelMatch,duelMeta,duelState,matchupDraft} from './model.js?v=84201acec732';
+import {badge,button,championImage,esc,playerName,sheet,teamIcon,teamName} from './ui.js?v=84201acec732';
 
 const root=document.querySelector('#duel'),status=document.querySelector('#duel-status');
 const roomApi=document.querySelector('meta[name="duel-api"]')?.content||'./api';
@@ -196,13 +196,13 @@ root.addEventListener('submit',event=>{
  const values=Object.fromEntries(new FormData(form));
  if(form.dataset.form==='create')perform(async()=>{
   const key=newToken();
-  const settings={bestOf:Number(values.bestOf),simulationModel:SIMULATION_MODEL,metaId:values.metaId};
   let created;
-  try{created=await request('/rooms',settings,key);}
-  catch(error){
-   // Cached Pages releases and the room server can activate at different times.
-   if(error.status!==409||error.message!=='페이지를 새로고침한 뒤 방을 만들어 주세요.'||settings.simulationModel!=='event-v21')throw error;
-   created=await request('/rooms',{...settings,simulationModel:'event-v20'},key);
+  const models=[SIMULATION_MODEL,'event-v21','event-v20'];
+  for(const simulationModel of models){
+   try{created=await request('/rooms',{bestOf:Number(values.bestOf),simulationModel,metaId:values.metaId},key);break;}
+   catch(error){
+    if(simulationModel===models.at(-1)||error.status!==409||error.message!=='페이지를 새로고침한 뒤 방을 만들어 주세요.')throw error;
+   }
   }
   if(created.room.metaId!==values.metaId)throw Error('선택한 대회 메타로 방을 만들 수 없습니다. 잠시 후 다시 시도해 주세요.');
   enter(created,key);
