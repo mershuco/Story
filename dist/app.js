@@ -5,7 +5,7 @@ import * as E from './engine.js';
 import {buildTimeline} from './timeline.js';
 import {shellMarkup,lobbyMarkup} from './vct-ui.js';
 import {draftMarkup} from './broadcast.js';
-import {viewerMarkup,paintScene} from './spectator.js';
+import {viewerMarkup,paintScene,advanceViewerScene} from './spectator.js';
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={home:'M3 10 12 3l9 7v10H3zm6 10v-7h6v7',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m14-12a4 4 0 1 0 0-8m6 20v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',training:'m6 4 14 14m-4-14L4 16m-1-3 6 6m4-16 6 6m-2 10 4-4M3 6l3-3',market:'M3 7h18l-2 13H5zm3 0 2-4h8l2 4m-10 5h8m-4-3v6',calendar:'M3 5h18v16H3zM7 2v6m10-6v6M3 11h18',table:'M3 4h18v17H3zm0 6h18M9 4v17m6-17v17M3 16h18',champion:'m12 3 8 5v8l-8 5-8-5V8zm-4 9 3 3 5-6',wallet:'M3 6h17v15H3zm0 0 14-4v4m-1 6h6v5h-6z',history:'M3 12a9 9 0 1 0 3-6M3 3v6h6m3-2v6l4 2',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8m-2-5h4l1 3 3 1 3 2v4l-3 2-1 3-2 3h-4l-2-3-3-1-3-2v-4l3-2 1-3z',play:'m8 4 12 8-12 8z',forward:'m4 5 9 7-9 7zm10 0 8 7-8 7z',trophy:'M8 3h8v8a4 4 0 0 1-8 0zm0 2H3v3a5 5 0 0 0 5 5m8-8h5v3a5 5 0 0 1-5 5m-4 2v5m-5 1h10',save:'M4 3h13l4 4v14H3V3zm3 0v6h9V3M7 21v-7h10v7',menu:'M3 6h18M3 12h18M3 18h18',search:'M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',check:'m4 12 5 5 11-11'};
@@ -136,10 +136,23 @@ function startViewer(oneScene=false){
  const frame=timestamp=>{
   if(!ui.viewerPlaying||nav!=='viewer')return;
   const elapsed=ui.viewerLastTimestamp?Math.min(120,timestamp-ui.viewerLastTimestamp):0;ui.viewerLastTimestamp=timestamp;
-  const currentSet=viewerData().set,currentScene=currentSet?timelineForSet(currentSet)[ui.viewerIndex]:null;
-  ui.sceneProgress=Math.min(1,ui.sceneProgress+playbackIncrement(currentScene,ui.sceneProgress,elapsed,ui.viewerSpeed));
-  paintScene(presentationContext());
-  if(ui.sceneProgress>=1){const {set}=viewerData();const last=timelineForSet(set).length-1;if(oneScene){stopViewer();render();return;}if(ui.viewerIndex>=last){if(set.live&&!set.pending){E.advanceOwnMatch(state,'auto');save();ui.viewerIndex=last+1;ui.sceneProgress=0;render();}else{stopViewer();render();return;}}else{ui.viewerIndex++;ui.sceneProgress=0;render();}}
+  const {set}=viewerData(),timeline=timelineForSet(set),index=ui.viewerIndex,scene=timeline[index];
+  const progress=ui.sceneProgress+playbackIncrement(scene,ui.sceneProgress,elapsed,ui.viewerSpeed);
+  ui.sceneProgress=Math.min(1,progress);
+  if(progress<1)paintScene(presentationContext());
+  else if(oneScene||(index>=timeline.length-1&&(!set.live||set.pending))){
+   stopViewer();render();return;
+  }else{
+   const remainingMs=(progress-1)/playbackIncrement(scene,0,1,ui.viewerSpeed);
+   let next=timeline[index+1];
+   if(!next){
+    const nextSet=E.advanceOwnMatch(state,'auto');save();
+    next=timelineForSet(nextSet)[index+1];
+   }
+   ui.viewerIndex=index+1;
+   ui.sceneProgress=Math.min(1,playbackIncrement(next,0,remainingMs,ui.viewerSpeed));
+   if(!advanceViewerScene(presentationContext()))render();
+  }
   viewerTimer=requestAnimationFrame(frame);
  };
  viewerTimer=requestAnimationFrame(frame);

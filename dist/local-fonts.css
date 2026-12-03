@@ -68,6 +68,11 @@
 .spectator-screen .spectator-layout{flex:0 0 auto;grid-template-columns:minmax(0,1fr) var(--side-width) var(--map-size) var(--side-width) minmax(var(--killfeed-width),1fr);height:var(--board-height,var(--map-size));width:100%;gap:8px;min-height:0}
 .spectator-screen .rift-center{position:relative;grid-column:3;width:var(--map-size);height:var(--map-size);min-height:0}
 .spectator-screen .live-rift{width:100%;height:100%;min-width:0;aspect-ratio:1}
+.rift-scene-captions{position:absolute;inset:5px 5px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:start;gap:3px;pointer-events:none}
+.rift-scene-captions>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35;border-radius:3px}
+.rift-scene-tag{justify-self:start;max-width:100%;padding:2px 4px;background:#101912e8;color:#efd79b;font-size:10px}
+.rift-action-caption{justify-self:center;max-width:100%;padding:2px 5px;background:#0a1117d9;color:#e7ebee;text-align:center;font-size:11px}
+.spectator-screen.is-short .rift-scene-captions>span{font-size:9px;padding-inline:3px}
 .spectator-screen .spectator-team{height:var(--map-size);min-height:0}
 .spectator-screen .spectator-team.blue{grid-column:2;grid-row:1}
 .spectator-screen .spectator-team.red{grid-column:4;grid-row:1}

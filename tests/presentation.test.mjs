@@ -29,6 +29,22 @@ test('ganks, objective rotations and recalls move champions to their correspondi
  for(const actor of sampleScene(dragon,1)){assert(actor.x>=0&&actor.x<=600);assert(actor.y>=0&&actor.y<=600);}
  for(const actor of sampleScene(recall,1)){const base=actor.side==='blue'?[63,537]:[537,63];assert(Math.hypot(actor.x-base[0],actor.y-base[1])<35);assert.equal(actor.hp,100);}
 });
+test('rotations carry movement into the next scene and kills stop the victim in place',()=>{
+ const scenes=buildTimeline(set);
+ const rotates=a=>!a.dead&&Math.hypot(a.to[0]-a.from[0],a.to[1]-a.from[1])>1;
+ const index=scenes.findIndex((scene,i)=>i<scenes.length-1&&!scene.lanePlayback&&scene.kills.length&&scene.actors.some(rotates));
+ assert(index>=0);
+ const scene=scenes[index],target=scene.kills[0].victim;
+ const actor=scene.actors.find(rotates);
+ const at=(p,id=actor.id)=>{const {x,y}=sampleScene(scene,p).find(a=>a.id===id);return [x,y];};
+ assert.notDeepEqual(at(.8),at(.95));
+ assert.deepEqual(at(1),actor.to);
+ const next=sampleScene(scenes[index+1],0).find(a=>a.id===actor.id);
+ assert.deepEqual([next.x,next.y],actor.to);
+ const death=sampleScene(scene,.99).find(a=>a.id===target);
+ assert(death.visibleDeath);
+ assert.deepEqual(at(.99,target),at(1,target));
+});
 test('combat effects and death states appear after movement rather than at scene start',()=>{
  const scene=buildTimeline(set).find(scene=>scene.kills.length);assert(scene);const killed=scene.kills[0].victim;
  const start=sampleScene(scene,0).find(a=>a.id===killed),end=sampleScene(scene,1).find(a=>a.id===killed);assert.equal(start.visibleDeath,false);assert.equal(end.visibleDeath,true);assert.equal(end.hp,0);
